@@ -62,7 +62,11 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .bar i.z{background:#1a221e;box-shadow:none}
 .bar span{font-size:11px;color:var(--mute)}
 .bar.t span{color:var(--mint);font-weight:700}
-.radar{display:flex;justify-content:center}.radar svg{width:100%;max-width:340px;height:auto;overflow:visible}
+.radar{display:flex;justify-content:center}
+.radars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rad{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 8px 8px;text-align:center}
+.rad h3{margin:0;font-size:15px}.rad small{color:var(--mute);font-size:11px}
+@media (max-width:700px){.radars{grid-template-columns:minmax(0,1fr)}.rad svg{max-width:300px}}.radar svg{width:100%;max-width:340px;height:auto;overflow:visible}
 .radar text{font-family:'Archivo';font-size:11px;fill:#7d8a84;font-weight:600}
 .catl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .catl span{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel2)}
@@ -255,20 +259,46 @@ const catScore = (dk, c) => {
   const done = t.filter((x) => x.done).length + hs.filter((h) => habitDone(h.id, dk)).length, total = t.length + hs.length;
   return {done, total, p: total ? done / total : 0};
 };
-const radar = (days) => {
-  const N = 7, R0 = 100, pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [Math.cos(a) * r, Math.sin(a) * r]; };
-  const poly = (r) => [...Array(N)].map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
-  let g = [20, 40, 60, 80, 100].map((r) => `<polygon points="${poly(r)}" fill="none" stroke="#26302b" stroke-width="1"/>`).join('');
-  g += [...Array(N)].map((_, i) => { const [x, y] = pt(i, R0); return `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#26302b"/>`; }).join('');
-  const tk = key(new Date());
-  g += days.map((dk, i) => { const [x, y] = pt(i, R0 + 16); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="${dk === tk ? 'fill:#35f2a6' : ''}">${DS[i]}</text>`; }).join('');
-  g += CATS.map(([k, , col]) => {
-    const vs = days.map((dk) => catScore(dk, k).p);
-    if (!vs.some((v) => v > 0)) return '';
-    const pts = vs.map((v, i) => pt(i, Math.max(2, v * R0)).map((n) => n.toFixed(1)).join(',')).join(' ');
-    return `<polygon points="${pts}" fill="${col}" fill-opacity=".38" stroke="${col}" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${col}aa);mix-blend-mode:screen"/>`;
-  }).join('');
-  return `<svg viewBox="-135 -128 270 252" role="img" aria-label="Wykres rozwoju: siła, duch, głowa w dniach tygodnia">${g}</svg>`;
+const rangeScore = (k, from, to) => {
+  const tk = key(new Date()); if (to > tk) to = tk;
+  let done = 0, total = 0;
+  if (from > to) return {done, total, p: 0};
+  for (const id in raw) {
+    if (id.startsWith('t_')) { const t = raw[id]; if (t.cat === k && t.date >= from && t.date <= to) { total++; if (t.done) done++; } }
+    else if (id.startsWith('h_')) {
+      const h = raw[id]; if (h.cat !== k) continue;
+      const st = h.from && h.from > from ? h.from : from;
+      if (st <= to) total += Math.round((parseKey(to) - parseKey(st)) / 86400000) + 1;
+    } else if (id.startsWith('l_')) {
+      const l = raw[id], h = raw[l.hid]; if (!h || h.cat !== k || !Array.isArray(l.days)) continue;
+      for (const d of l.days) { const dk = l.ym + '-' + pad(d); if (dk >= from && dk <= to) done++; }
+    }
+  }
+  if (done > total) total = done;
+  return {done, total, p: total ? done / total : 0};
+};
+const firstDay = () => { let m = key(new Date()); for (const id in raw) { const v = raw[id]; const d = id.startsWith('t_') ? v.date : id.startsWith('h_') ? v.from : id.startsWith('l_') && Array.isArray(v.days) && v.days.length ? v.ym + '-' + pad(Math.min(...v.days)) : null; if (d && d < m) m = d; } return m; };
+const periods = () => {
+  const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
+  return [
+    {label: 'Ten miesiąc', sub: MN[mo] + ' ' + y, from: key(new Date(y, mo, 1)), to: key(new Date(y, mo + 1, 0)), pf: key(new Date(y, mo - 1, 1)), pt: key(new Date(y, mo, 0))},
+    {label: 'Ten rok', sub: String(y), from: y + '-01-01', to: y + '-12-31', pf: (y - 1) + '-01-01', pt: (y - 1) + '-12-31'},
+    {label: 'Od początku', sub: 'od ' + fmtLong(parseKey(firstDay())), from: firstDay(), to: key(n)}
+  ];
+};
+const radar = (per) => {
+  const N = CATS.length, R0 = 100, f = (n) => n.toFixed(1), uid = rid();
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [Math.cos(a) * r, Math.sin(a) * r]; };
+  const now = CATS.map(([k]) => rangeScore(k, per.from, per.to).p), prev = per.pf ? CATS.map(([k]) => rangeScore(k, per.pf, per.pt).p) : null;
+  const poly = (vals) => vals.map((v, i) => pt(i, Math.max(3, v * R0)).map(f).join(',')).join(' ');
+  let g = `<defs><linearGradient id="ga${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CATS[0][2]}"/><stop offset="1" stop-color="${CATS[1][2]}"/></linearGradient><linearGradient id="gb${uid}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${CATS[1][2]}" stop-opacity="0"/><stop offset="1" stop-color="${CATS[2][2]}" stop-opacity=".9"/></linearGradient></defs>`;
+  g += [20, 40, 60, 80, 100].map((r) => `<polygon points="${[...Array(N)].map((_, i) => pt(i, r).map(f).join(',')).join(' ')}" fill="none" stroke="#26302b" stroke-width="1"/>`).join('');
+  g += [...Array(N)].map((_, i) => { const [x, y] = pt(i, R0); return `<line x1="0" y1="0" x2="${f(x)}" y2="${f(y)}" stroke="#26302b"/>`; }).join('');
+  if (prev && prev.some((v) => v > 0)) g += `<polygon points="${poly(prev)}" fill="#8a9690" fill-opacity=".22" stroke="#8a9690" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  if (now.some((v) => v > 0)) g += `<polygon points="${poly(now)}" fill="url(#ga${uid})" fill-opacity=".5" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px ${CATS[0][2]}88)"/><polygon points="${poly(now)}" fill="url(#gb${uid})" fill-opacity=".55" stroke="none"/>`;
+  g += CATS.map(([, , c], i) => { const [x, y] = pt(i, Math.max(3, now[i] * R0)); return now[i] > 0 ? `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>` : ''; }).join('');
+  g += CATS.map(([, l, c], i) => { const [x, y] = pt(i, R0 + 26); return `<text x="${f(x)}" y="${f(y - 8)}" text-anchor="middle" dominant-baseline="central" style="fill:${c};font-size:17px;font-weight:800;font-stretch:70%;text-transform:uppercase">${l}</text><text x="${f(x)}" y="${f(y + 11)}" text-anchor="middle" dominant-baseline="central" style="fill:#eef3f0;font-size:16px;font-weight:700">${Math.round(now[i] * 100)}%</text>`; }).join('');
+  return `<svg viewBox="-160 -150 320 265" role="img" aria-label="${per.label}: Siła ${Math.round(now[0] * 100)}%, Duch ${Math.round(now[1] * 100)}%, Głowa ${Math.round(now[2] * 100)}%">${g}</svg>`;
 };
 const evTime = (e) => { const d = parseKey(e.date); if (e.time) { const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } else d.setHours(9, 0); return d; };
 const upcoming = () => all('e_').filter((e) => evTime(e) >= addDays(new Date(), 0)).sort((a, b) => evTime(a) - evTime(b));
@@ -334,9 +364,10 @@ V.home = () => {
   const sc = days.map(score), tot = sc.reduce((a, s, i) => days[i] > today ? a : ({d: a.d + s.done, t: a.t + s.total}), {d: 0, t: 0});
   const hs = habits(), up = upcoming().slice(0, 4), goals = all('g_').slice(0, 4), dia = raw['d_' + today], tt = tasksOn(today);
   return `<div class="grid">
-  <section class="card span2 row2"><h2 class="c">Progress <a data-tab="tasks">Ten tydzień ›</a></h2><p class="note" style="margin:4px 0 0">Rozwój w tym tygodniu: siła, duch i głowa. Przypisz kategorię nawykom i zadaniom.</p>
+  <section class="card span2 row2"><h2 class="c">Progress <a data-tab="tasks">Ten tydzień ›</a></h2><p class="note" style="margin:4px 0 0">Rozwój w obszarach Siła, Duch i Głowa. Kolorowe pole to obecny okres, szare przerywane to poprzedni miesiąc albo rok.</p>
+    <div class="radars">${periods().map((pr) => `<div class="rad"><h3 class="c">${pr.label}</h3><small>${esc(pr.sub)}</small><div class="radar">${radar(pr)}</div></div>`).join('')}</div>
     <div class="prog">
-      <div><div class="radar">${radar(days)}</div><div class="catl">${CATS.map(([k, l, c]) => { const w = days.reduce((a, dk) => { if (dk > today) return a; const s = catScore(dk, k); return {d: a.d + s.done, t: a.t + s.total}; }, {d: 0, t: 0}); return `<span><i class="dot" style="background:${c};box-shadow:0 0 8px ${c}"></i>${l} <b style="color:${c}">${w.t ? Math.round(w.d / w.t * 100) : 0}%</b></span>`; }).join('')}</div></div>
+      <div><div class="lab" style="text-align:center;margin-bottom:6px">Ten tydzień</div><div class="catl">${CATS.map(([k, l, c]) => { const w = days.reduce((a, dk) => { if (dk > today) return a; const s = catScore(dk, k); return {d: a.d + s.done, t: a.t + s.total}; }, {d: 0, t: 0}); return `<span><i class="dot" style="background:${c};box-shadow:0 0 8px ${c}"></i>${l} <b style="color:${c}">${w.t ? Math.round(w.d / w.t * 100) : 0}%</b></span>`; }).join('')}</div></div>
       <div class="ringbox">${ring(tot.t ? tot.d / tot.t : 0, 170, 14)}<span class="muted" style="font-size:13px">${tot.d} / ${tot.t} wykonano do dziś</span></div>
     </div>
     <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span class="c" style="font-size:16px">Mindset tracker</span><span class="legend">${MIND.map(([, l, c]) => `<span><b style="background:${c}"></b>${l}</span>`).join('')}</span></div>
