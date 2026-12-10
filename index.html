@@ -179,7 +179,7 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
     </div>
     <div class="hr">
       <span class="sync" id="sync">Wczytuję…</span>
-      <button class="btn s" id="logout" hidden>Wyloguj</button>
+      <button class="btn s" id="logout" hidden title="Wyloguj i zaloguj się na inne konto">Zmień konto</button>
       
       <span class="pill c" id="today"></span>
     </div>
@@ -202,7 +202,7 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
     <p class="sub">Nawyki, zadania i cele. Zbieraj punkty i wspinaj się w rankingu.</p>
     <div class="seg"><button type="button" class="on" data-auth="login">Zaloguj się</button><button type="button" data-auth="register">Załóż konto</button></div>
     <form data-form="auth" class="card" style="display:grid;gap:10px" novalidate>
-      <label class="lab" data-reg hidden>Nazwa w rankingu<input class="inp" name="name" maxlength="30" autocomplete="nickname" placeholder="np. Przemek B." style="margin-top:4px"></label>
+      <label class="lab" data-reg hidden>Nazwa użytkownika<input class="inp" name="name" maxlength="30" autocomplete="nickname" placeholder="Nazwa użytkownika" style="margin-top:4px"></label>
       <label class="lab">E-mail<input class="inp" name="email" type="email" autocomplete="email" required style="margin-top:4px"></label>
       <label class="lab">Hasło<input class="inp" name="pass" type="password" autocomplete="current-password" minlength="6" required style="margin-top:4px"></label>
       <label class="lab" data-reg hidden>Powtórz hasło<input class="inp" name="pass2" type="password" autocomplete="new-password" style="margin-top:4px"></label>
@@ -301,7 +301,35 @@ const radar = (per) => {
   return `<svg viewBox="-160 -150 320 265" role="img" aria-label="${per.label}: Siła ${Math.round(now[0] * 100)}%, Duch ${Math.round(now[1] * 100)}%, Głowa ${Math.round(now[2] * 100)}%">${g}</svg>`;
 };
 const evTime = (e) => { const d = parseKey(e.date); if (e.time) { const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } else d.setHours(9, 0); return d; };
-const upcoming = () => all('e_').filter((e) => evTime(e) >= addDays(new Date(), 0)).sort((a, b) => evTime(a) - evTime(b));
+const REP = [['', 'Nie powtarza się'], ['d', 'Codziennie'], ['w', 'Co tydzień'], ['2w', 'Co 2 tygodnie'], ['m', 'Co miesiąc'], ['y', 'Co rok'], ['x', 'Co X dni…']];
+const repLabel = (e) => !e.rep ? '' : e.rep === 'x' ? 'co ' + (e.every || 1) + ' dni' : (REP.find((r) => r[0] === e.rep) || ['', ''])[1].toLowerCase();
+const dayDiff = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const occOn = (e, k) => {
+  if (!e.date || k < e.date) return false;
+  if (k === e.date) return true;
+  if (!e.rep || (e.until && k > e.until)) return false;
+  const n = dayDiff(e.date, k), a = parseKey(e.date), b = parseKey(k);
+  if (e.rep === 'd') return true;
+  if (e.rep === 'w') return n % 7 === 0;
+  if (e.rep === '2w') return n % 14 === 0;
+  if (e.rep === 'x') return n % Math.max(1, +e.every || 1) === 0;
+  if (e.rep === 'm') return a.getDate() === b.getDate();
+  if (e.rep === 'y') return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+  return false;
+};
+const atDay = (e, k) => ({...e, date: k, base: e.date});
+const nextOcc = (e, from) => {
+  const fk = key(from);
+  if (!e.rep) return evTime(e) >= from ? e : null;
+  let d = parseKey(fk < e.date ? e.date : fk);
+  for (let i = 0; i < 400; i++, d = addDays(d, 1)) {
+    const k = key(d); if (e.until && k > e.until) return null;
+    if (occOn(e, k)) { const o = atDay(e, k); if (evTime(o) >= from) return o; }
+  }
+  return null;
+};
+const eventsOn = (k) => all('e_').filter((e) => occOn(e, k)).map((e) => atDay(e, k));
+const upcoming = () => { const now = addDays(new Date(), 0); return all('e_').map((e) => nextOcc(e, now)).filter(Boolean).sort((a, b) => evTime(a) - evTime(b)); };
 const until = (d) => {
   const ms = d - Date.now(); if (ms < 0) return 'trwa / minęło';
   const m = Math.round(ms / 60000); if (m < 60) return 'za ' + m + ' min';
@@ -395,7 +423,7 @@ V.home = () => {
   </section>
   </div>`;
 };
-const evRow = (e) => { const d = evTime(e); return `<div class="ev"><div class="evd"><b>${d.getDate()}</b><small>${MG[d.getMonth()].slice(0, 3)}</small></div><div class="grow"><div style="font-weight:600">${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}</div></div><span class="cd">${until(d)}</span></div>`; };
+const evRow = (e, act) => { const d = evTime(e); return `<div class="ev"><div class="evd"><b>${d.getDate()}</b><small>${MG[d.getMonth()].slice(0, 3)}</small></div><div class="grow"><div style="font-weight:600">${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rep ? ' · ↻ ' + esc(repLabel(e)) : ''}</div></div><span class="cd">${until(d)}</span>${act ? `<button class="btn s" data-act="editev" data-id="${esc(e.id)}">Edytuj</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : ''}</div>`; };
 const goalRow = (g) => { const p = g.target > 0 ? Math.min(1, (g.cur || 0) / g.target) : 0; return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.title)}</b><span class="muted" style="white-space:nowrap">${g.cur || 0} / ${g.target} ${esc(g.unit || '')} · ${Math.round(p * 100)}%</span></div><div class="gbar"><i style="width:${p * 100}%"></i></div></div>`; };
 
 V.tasks = () => {
@@ -475,28 +503,35 @@ V.diary = () => {
 
 V.cal = () => {
   const y = ui.cm.getFullYear(), mo = ui.cm.getMonth(), start = monday(new Date(y, mo, 1)), tk = key(new Date());
-  const evs = all('e_'), byDay = {};
-  evs.forEach((e) => { (byDay[e.date] = byDay[e.date] || []).push(e); });
+  const byDay = {};
+  for (let i = 0; i < 42; i++) { const k = key(addDays(start, i)); byDay[k] = eventsOn(k); }
+  if (!byDay[ui.sel]) byDay[ui.sel] = eventsOn(ui.sel);
+  const ed = ui.editEv && raw[ui.editEv] ? raw[ui.editEv] : null; if (!ed) ui.editEv = null;
+  const fv = ed || {kind: KINDS[0], date: ui.sel, time: '09:00', rem: 1440, rep: '', every: 3, until: ''};
   const cells = [...Array(42)].map((_, i) => addDays(start, i));
   const up = upcoming(), dayList = (byDay[ui.sel] || []).sort((a, b) => evTime(a) - evTime(b));
   return `<div class="two"><section class="card">
     <div class="wkhead" style="margin:0"><h2 class="c">${MN[mo]} ${y}</h2><span class="grow"></span><button class="btn s" data-act="cm" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><button class="btn s" data-act="cm" data-n="1" aria-label="Następny miesiąc">›</button></div>
     <div class="cal">${DS.map((d) => `<div class="h">${d}</div>`).join('')}${cells.map((c) => { const k = key(c); return `<button class="${c.getMonth() !== mo ? 'o' : ''} ${k === tk ? 't' : ''} ${k === ui.sel ? 'sel' : ''}" data-act="sel" data-d="${k}">${c.getDate()}<span class="ds">${(byDay[k] || []).slice(0, 3).map(() => '<i></i>').join('')}</span></button>`; }).join('')}</div>
     <div style="margin-top:14px"><span class="lab">${fmtLong(parseKey(ui.sel))}</span>
-      ${dayList.length ? dayList.map((e) => `<div class="ev"><div class="grow"><b>${esc(e.title)}</b><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rem ? ' · przypomnienie ' + esc((REM.find((r) => r[0] === e.rem) || [0, ''])[1]) : ''}</div></div><button class="btn s" data-act="ics" data-id="${esc(e.id)}">Do kalendarza telefonu</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button></div>`).join('') : '<p class="empty">Nic tego dnia.</p>'}
+      ${dayList.length ? dayList.map((e) => `<div class="ev"><div class="grow"><b>${esc(e.title)}</b><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rep ? ' · ↻ ' + esc(repLabel(e)) : ''}${e.rem ? ' · przypomnienie ' + esc((REM.find((r) => r[0] === e.rem) || [0, ''])[1]) : ''}</div></div><button class="btn s" data-act="ics" data-id="${esc(e.id)}">Do kalendarza telefonu</button><button class="btn s" data-act="editev" data-id="${esc(e.id)}">Edytuj</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button></div>`).join('') : '<p class="empty">Nic tego dnia.</p>'}
     </div>
   </section>
-  <section class="card"><h2 class="c">Dodaj wydarzenie</h2>
+  <section class="card"><h2 class="c">${ed ? 'Edytuj wydarzenie' : 'Dodaj wydarzenie'}</h2>
     <form data-form="event" style="display:grid;gap:8px;margin-top:12px">
-      <input class="inp" name="title" placeholder="Np. Egzamin z analizy, Fryzjer" required maxlength="80">
-      <div class="form" style="margin:0"><select class="inp" name="kind">${KINDS.map((k) => `<option>${k}</option>`).join('')}</select><input class="inp" name="date" type="date" value="${ui.sel}" required></div>
-      <div class="form" style="margin:0"><input class="inp" name="time" type="time" value="09:00"><select class="inp" name="rem">${REM.map(([v, l]) => `<option value="${v}" ${v === 1440 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <button class="btn m">Zapisz wydarzenie</button>
+      <input class="inp" name="title" placeholder="Np. Egzamin z analizy, Fryzjer" required maxlength="80" value="${esc(fv.title || '')}">
+      <div class="form" style="margin:0"><select class="inp" name="kind">${KINDS.map((k) => `<option ${k === fv.kind ? 'selected' : ''}>${k}</option>`).join('')}</select><input class="inp" name="date" type="date" value="${esc(fv.date)}" required></div>
+      <div class="form" style="margin:0"><input class="inp" name="time" type="time" value="${esc(fv.time || '')}"><select class="inp" name="rem">${REM.map(([v, l]) => `<option value="${v}" ${v === (fv.rem || 0) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="form" style="margin:0"><label class="lab">Powtarzanie<select class="inp" name="rep" style="margin-top:4px;font-weight:400;letter-spacing:0;text-transform:none">${REP.map(([v, l]) => `<option value="${v}" ${v === (fv.rep || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="lab" data-rx style="${fv.rep === 'x' ? '' : 'display:none'}">Co ile dni<input class="inp" name="every" type="number" min="1" max="365" value="${+fv.every || 3}" style="margin-top:4px;font-weight:400;letter-spacing:0;text-transform:none"></label>
+        <label class="lab" data-ru style="${fv.rep ? '' : 'display:none'}">Powtarzaj do (opcjonalnie)<input class="inp" name="until" type="date" value="${esc(fv.until || '')}" style="margin-top:4px;font-weight:400;letter-spacing:0;text-transform:none"></label></div>
+      <button class="btn m">${ed ? 'Zapisz zmiany' : 'Zapisz wydarzenie'}</button>
+      ${ed ? '<button type="button" class="btn s" data-act="canceled">Anuluj edycję</button>' : ''}
     </form>
     <div style="margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px"><b>Powiadomienia</b> <span class="muted" id="nstat"></span><div style="margin-top:8px"><button class="btn s" data-act="notif">Włącz powiadomienia</button></div>
     <p class="note">Powiadomienie przychodzi, gdy otworzysz Discipline Diary w czasie przypomnienia lub później. Jeśli chcesz mieć pewność, że telefon przypomni nawet przy zamkniętej aplikacji, kliknij przy wydarzeniu „Do kalendarza telefonu”: przypomnienie doda się do kalendarza w telefonie.</p></div>
     <h2 class="c" style="margin-top:18px">Nadchodzące</h2>
-    ${up.length ? `<div style="margin-top:6px">${up.slice(0, 8).map(evRow).join('')}</div>` : '<p class="empty">Brak nadchodzących wydarzeń.</p>'}
+    ${up.length ? `<div style="margin-top:6px">${up.slice(0, 8).map((e) => evRow(e, true)).join('')}</div>` : '<p class="empty">Brak nadchodzących wydarzeń.</p>'}
   </section></div>`;
 };
 
@@ -531,7 +566,7 @@ V.rank = () => {
     <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:12px"><div><div class="lab">Ten tydzień</div><div class="big">${me.week}</div></div><div><div class="lab">Ogółem</div><div class="big" style="color:var(--ink);text-shadow:none">${me.all}</div></div></div>
     <p class="muted" style="margin:10px 0 0">${pos >= 0 ? 'Miejsce w rankingu: <b style="color:var(--mint)">' + (pos + 1) + '</b>' : ''}</p>
     <ul class="list"><li><span class="grow">Wykonany nawyk</span><b>+${PTS.habit}</b></li><li><span class="grow">Zrobione zadanie</span><b>+${PTS.task}</b></li><li><span class="grow">Krok w celu (+1)</span><b>+${PTS.step}</b></li><li><span class="grow">Osiągnięty cel</span><b>+${PTS.goal}</b></li></ul>
-    <form data-form="rename" style="display:grid;gap:8px;margin-top:14px"><label class="lab">Nazwa w rankingu<input class="inp" name="name" maxlength="30" value="${esc(fb.user.displayName || '')}" style="margin-top:4px"></label><button class="btn s">Zmień nazwę</button></form>
+    <form data-form="rename" style="display:grid;gap:8px;margin-top:14px"><label class="lab">Nazwa użytkownika<input class="inp" name="name" maxlength="30" placeholder="Nazwa użytkownika" value="${esc(fb.user.displayName || '')}" style="margin-top:4px"></label><button class="btn s">Zmień nazwę</button></form>
   </section></div>`;
 };
 
@@ -562,11 +597,13 @@ document.addEventListener('click', (ev) => {
     put(lid, {hid: b.dataset.h, ym: b.dataset.d.slice(0, 7), days: cur.includes(day) ? cur.filter((x) => x !== day) : [...cur, day].sort((p, q) => p - q)});
   }
   else if (A === 'delhab' || A === 'delgoal' || A === 'delev') {
-    if (b.dataset.armed) { del(id); if (A === 'delhab') all('l_').filter((l) => l.hid === id).forEach((l) => del(l.id)); }
+    if (b.dataset.armed) { if (ui.editEv === id) ui.editEv = null; del(id); if (A === 'delhab') all('l_').filter((l) => l.hid === id).forEach((l) => del(l.id)); }
     else { b.dataset.armed = '1'; b.textContent = 'Usunąć?'; b.style.color = 'var(--red)'; b.style.fontSize = '12px'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '×'; b.style.color = ''; b.style.fontSize = ''; } }, 3000); }
   }
   else if (A === 'wk') { ui.wk = n === 0 ? monday(new Date()) : addDays(ui.wk, n); render(); }
   else if (A === 'hm') { ui.hm = new Date(ui.hm.getFullYear(), ui.hm.getMonth() + n, 1); render(); }
+  else if (A === 'editev') { if (!raw[id]) return; ui.editEv = id; render(); setTimeout(() => { const f = document.querySelector('form[data-form="event"]'); if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); } }, 60); }
+  else if (A === 'canceled') { ui.editEv = null; render(); }
   else if (A === 'cm') { ui.cm = new Date(ui.cm.getFullYear(), ui.cm.getMonth() + n, 1); render(); }
   else if (A === 'sel') { ui.sel = b.dataset.d; render(); }
   else if (A === 'dd') { flushDiary(); ui.diary = n === 0 ? key(new Date()) : key(addDays(parseKey(ui.diary), n)); render(); }
@@ -612,7 +649,15 @@ document.addEventListener('submit', (ev) => {
   if (kind === 'task') { const t = (F.t || '').trim(); if (!t) return; const inp = f.querySelector('input'); inp.value = ''; inp.blur(); f.querySelector('select').blur(); if (put('t_' + rid(), {date: f.dataset.d, text: t, done: false, cat: F.c || '', ts: Date.now()})) { const again = document.querySelector(`form[data-d="${f.dataset.d}"] input`); if (again) again.focus(); } }
   else if (kind === 'habit') { const name = (F.n || '').trim(); if (!name) return; f.querySelector('input').blur(); ui.cat = F.cat || ''; put('h_' + rid(), {name, cat: F.cat || '', color: catOf(F.cat) ? catOf(F.cat)[2] : '#35f2a6', ts: Date.now(), from: key(new Date())}); }
   else if (kind === 'goal') { document.activeElement.blur(); put('g_' + rid(), {title: F.title.trim(), target: Math.max(1, +F.target || 1), unit: F.unit.trim(), cur: 0, deadline: F.deadline || '', ts: Date.now()}); }
-  else if (kind === 'event') { document.activeElement.blur(); if (!F.date) return; ui.sel = F.date; const d = parseKey(F.date); ui.cm = new Date(d.getFullYear(), d.getMonth(), 1); if (put('e_' + rid(), {title: F.title.trim(), kind: F.kind, date: F.date, time: F.time || '', rem: +F.rem || 0, notified: false, ts: Date.now()})) toast('Zapisano: ' + F.title.trim()); }
+  else if (kind === 'event') {
+    document.activeElement.blur(); if (!F.date || !(F.title || '').trim()) return;
+    ui.sel = F.date; const d = parseKey(F.date); ui.cm = new Date(d.getFullYear(), d.getMonth(), 1);
+    const r = REP.some((x) => x[0] === F.rep) ? F.rep : '';
+    const ev = {title: F.title.trim(), kind: F.kind, date: F.date, time: F.time || '', rem: +F.rem || 0, rep: r, every: r === 'x' ? Math.min(365, Math.max(1, Math.round(+F.every || 1))) : 0, until: r && F.until && F.until >= F.date ? F.until : '', notified: false, nk: ''};
+    const eid = ui.editEv && raw[ui.editEv] ? ui.editEv : null; ui.editEv = null;
+    if (eid) { if (put(eid, {...raw[eid], ...ev})) toast('Zapisano zmiany: ' + ev.title); }
+    else if (put('e_' + rid(), {...ev, ts: Date.now()})) toast('Zapisano: ' + ev.title);
+  }
 });
 
 // ---------- notifications ----------
@@ -644,6 +689,7 @@ const icsEsc = (t) => String(t || '').replace(/[\\;,]/g, (c) => '\\' + c).replac
 const icsFor = (e) => {
   const st = evTime(e), en = new Date(st.getTime() + 3600000);
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Discipline Diary//PL', 'BEGIN:VEVENT', 'UID:' + e.id + '@discipline-diary', 'DTSTAMP:' + icsDate(new Date()), 'DTSTART:' + icsDate(st), 'DTEND:' + icsDate(en), 'SUMMARY:' + icsEsc((e.kind ? e.kind + ': ' : '') + e.title)];
+  if (e.rep) { const f = {d: 'DAILY', w: 'WEEKLY', '2w': 'WEEKLY', m: 'MONTHLY', y: 'YEARLY', x: 'DAILY'}[e.rep], iv = e.rep === '2w' ? 2 : e.rep === 'x' ? Math.max(1, +e.every || 1) : 1; if (f) lines.push('RRULE:FREQ=' + f + (iv > 1 ? ';INTERVAL=' + iv : '') + (e.until ? ';UNTIL=' + e.until.replace(/-/g, '') + 'T235959Z' : '')); }
   if (e.rem) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), 'TRIGGER:-PT' + e.rem + 'M', 'END:VALARM');
   lines.push('END:VEVENT', 'END:VCALENDAR');
   fileOut(lines.join('\r\n'), 'text/calendar', (e.title || 'wydarzenie').replace(/[^\w\-]+/g, '_') + '.ics');
@@ -662,15 +708,21 @@ document.addEventListener('change', async (ev) => {
     raw = {...raw, ...j.data}; saveLocal(); render(); toast('Wczytano kopię: ' + Object.keys(j.data).length + ' wpisów');
   } catch (e) { toast('To nie jest plik kopii Discipline Diary.'); }
 });
+document.addEventListener('change', (ev) => {
+  const r = ev.target; if (r.name !== 'rep' || !r.form) return;
+  const x = r.form.querySelector('[data-rx]'), u = r.form.querySelector('[data-ru]');
+  if (x) x.style.display = r.value === 'x' ? '' : 'none'; if (u) u.style.display = r.value ? '' : 'none';
+});
 const checkReminders = () => {
   if (!ready) return;
   const now = Date.now();
   all('e_').forEach((e) => {
-    if (!e.rem || e.notified) return;
-    const t = evTime(e).getTime();
+    if (!e.rem || (!e.rep && e.notified)) return;
+    const o = nextOcc(e, new Date(now - 3600000)); if (!o || (e.nk && e.nk === o.date)) return;
+    const t = evTime(o).getTime();
     if (now >= t - e.rem * 60000 && now < t + 3600000) {
-      const d = evTime(e); notify(`${e.kind || 'Wydarzenie'}: ${e.title}, ${fmtLong(d)}${e.time ? ' o ' + e.time : ''} (${until(d)})`);
-      const {id, ...rest} = e; put(id, {...rest, notified: true});
+      const d = evTime(o); notify(`${e.kind || 'Wydarzenie'}: ${e.title}, ${fmtLong(d)}${e.time ? ' o ' + e.time : ''} (${until(d)})`);
+      const {id, ...rest} = e; put(id, {...rest, notified: !e.rep, nk: o.date});
     }
   });
 };
@@ -785,7 +837,7 @@ const startUser = (u) => {
   }, (e) => { clearTimeout(t); ready = true; setSync('Błąd synchronizacji (' + (e.code || '') + ')'); render(); }));
   listenBoard();
 };
-$('#logout').addEventListener('click', async () => { try { await fb.U.signOut(fb.auth); } catch (e) {} });
+$('#logout').addEventListener('click', async () => { const f = document.querySelector('form[data-form="auth"]'); if (f) f.reset(); authMode = 'login'; try { await fb.U.signOut(fb.auth); } catch (e) {} setTimeout(() => { const em = document.querySelector('#auth input[name="email"]'); if (em && !$('#auth').hidden) em.focus(); }, 150); });
 const showAuth = () => {
   unsubs.forEach((f) => f()); unsubs = [];
   if (fb) fb.user = null;
