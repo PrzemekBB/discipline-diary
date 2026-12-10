@@ -62,6 +62,12 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .bar i.z{background:#1a221e;box-shadow:none}
 .bar span{font-size:11px;color:var(--mute)}
 .bar.t span{color:var(--mint);font-weight:700}
+.radar{display:flex;justify-content:center}.radar svg{width:100%;max-width:340px;height:auto;overflow:visible}
+.radar text{font-family:'Archivo';font-size:11px;fill:#7d8a84;font-weight:600}
+.catl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.catl span{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel2)}
+.catl b{font-stretch:70%;font-weight:800;font-size:15px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}.cats label{cursor:pointer}.cats input{position:absolute;opacity:0;pointer-events:none}.cats span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;min-height:36px;background:var(--panel2)}.cats input:checked+span{border-color:currentColor;box-shadow:0 0 12px -2px currentColor}.cats input:focus-visible+span{outline:2px solid var(--mint)}
 .ringbox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .ring text{font-family:"Archivo";font-stretch:70%;font-weight:800;fill:var(--ink)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
@@ -183,6 +189,9 @@ const DS = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
 const MG = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 const MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
 const COLORS = ['#ff6bd6', '#4db8ff', '#ff4d4d', '#7fd1ff', '#35f2a6', '#b48bff', '#ffb84d'];
+const CATS = [['sila', 'Siła', '#ff3d6e'], ['duch', 'Duch', '#b26bff'], ['glowa', 'Głowa', '#2fc6ff']];
+const catOf = (k) => CATS.find((c) => c[0] === k);
+const catPick = (name, sel, withNone) => `<div class="cats">${[...CATS, ...(withNone ? [['', 'Inne', '#7d8a84']] : [])].map(([k, l, c]) => `<label style="color:${c}"><input type="radio" name="${name}" value="${k}" ${k === sel ? 'checked' : ''}><span><span class="dot" style="background:${c}"></span><span style="color:var(--ink);border:0;padding:0;background:none;min-height:0">${l}</span></span></label>`).join('')}</div>`;
 const KINDS = ['Egzamin', 'Kolokwium', 'Zajęcia', 'Fryzjer', 'Lekarz', 'Spotkanie', 'Trening', 'Inne'];
 const REM = [[0, 'Bez przypomnienia'], [15, '15 min przed'], [60, '1 godz. przed'], [180, '3 godz. przed'], [1440, '1 dzień przed'], [2880, '2 dni przed'], [10080, 'Tydzień przed']];
 const MOODS = ['Słabo', 'Meh', 'OK', 'Dobrze', 'Świetnie'];
@@ -201,6 +210,26 @@ const score = (dk) => {
   const t = tasksOn(dk), hs = habits().filter((h) => !h.from || h.from <= dk);
   const done = t.filter((x) => x.done).length + hs.filter((h) => habitDone(h.id, dk)).length, total = t.length + hs.length;
   return {done, total, p: total ? done / total : 0};
+};
+const catScore = (dk, c) => {
+  const t = tasksOn(dk).filter((x) => x.cat === c), hs = habits().filter((h) => h.cat === c && (!h.from || h.from <= dk));
+  const done = t.filter((x) => x.done).length + hs.filter((h) => habitDone(h.id, dk)).length, total = t.length + hs.length;
+  return {done, total, p: total ? done / total : 0};
+};
+const radar = (days) => {
+  const N = 7, R0 = 100, pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [Math.cos(a) * r, Math.sin(a) * r]; };
+  const poly = (r) => [...Array(N)].map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+  let g = [20, 40, 60, 80, 100].map((r) => `<polygon points="${poly(r)}" fill="none" stroke="#26302b" stroke-width="1"/>`).join('');
+  g += [...Array(N)].map((_, i) => { const [x, y] = pt(i, R0); return `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#26302b"/>`; }).join('');
+  const tk = key(new Date());
+  g += days.map((dk, i) => { const [x, y] = pt(i, R0 + 16); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="${dk === tk ? 'fill:#35f2a6' : ''}">${DS[i]}</text>`; }).join('');
+  g += CATS.map(([k, , col]) => {
+    const vs = days.map((dk) => catScore(dk, k).p);
+    if (!vs.some((v) => v > 0)) return '';
+    const pts = vs.map((v, i) => pt(i, Math.max(2, v * R0)).map((n) => n.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="${col}" fill-opacity=".38" stroke="${col}" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${col}aa);mix-blend-mode:screen"/>`;
+  }).join('');
+  return `<svg viewBox="-135 -128 270 252" role="img" aria-label="Wykres rozwoju: siła, duch, głowa w dniach tygodnia">${g}</svg>`;
 };
 const evTime = (e) => { const d = parseKey(e.date); if (e.time) { const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } else d.setHours(9, 0); return d; };
 const upcoming = () => all('e_').filter((e) => evTime(e) >= addDays(new Date(), 0)).sort((a, b) => evTime(a) - evTime(b));
@@ -261,13 +290,13 @@ const mindSeries = (days) => MIND.map(([k, , color]) => ({color, vals: days.map(
 const V = {};
 V.home = () => {
   const today = key(new Date()), wk = monday(new Date()), days = [...Array(7)].map((_, i) => key(addDays(wk, i)));
-  const sc = days.map(score), tot = sc.reduce((a, s) => ({d: a.d + s.done, t: a.t + s.total}), {d: 0, t: 0});
+  const sc = days.map(score), tot = sc.reduce((a, s, i) => days[i] > today ? a : ({d: a.d + s.done, t: a.t + s.total}), {d: 0, t: 0});
   const hs = habits(), up = upcoming().slice(0, 4), goals = all('g_').slice(0, 4), dia = raw['d_' + today], tt = tasksOn(today);
   return `<div class="grid">
-  <section class="card span2 row2"><h2 class="c">Progress <a data-tab="tasks">Ten tydzień ›</a></h2>
+  <section class="card span2 row2"><h2 class="c">Progress <a data-tab="tasks">Ten tydzień ›</a></h2><p class="note" style="margin:4px 0 0">Rozwój w tym tygodniu: siła, duch i głowa. Przypisz kategorię nawykom i zadaniom.</p>
     <div class="prog">
-      <div class="bars">${sc.map((s, i) => `<div class="bar ${days[i] === today ? 't' : ''}"><i class="${s.p ? '' : 'z'}" style="height:${Math.max(4, s.p * 100)}%"></i><span>${DS[i]}</span></div>`).join('')}</div>
-      <div class="ringbox">${ring(tot.t ? tot.d / tot.t : 0, 170, 14)}<span class="muted" style="font-size:13px">${tot.d} / ${tot.t} wykonano</span></div>
+      <div><div class="radar">${radar(days)}</div><div class="catl">${CATS.map(([k, l, c]) => { const w = days.reduce((a, dk) => { if (dk > today) return a; const s = catScore(dk, k); return {d: a.d + s.done, t: a.t + s.total}; }, {d: 0, t: 0}); return `<span><i class="dot" style="background:${c};box-shadow:0 0 8px ${c}"></i>${l} <b style="color:${c}">${w.t ? Math.round(w.d / w.t * 100) : 0}%</b></span>`; }).join('')}</div></div>
+      <div class="ringbox">${ring(tot.t ? tot.d / tot.t : 0, 170, 14)}<span class="muted" style="font-size:13px">${tot.d} / ${tot.t} wykonano do dziś</span></div>
     </div>
     <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span class="c" style="font-size:16px">Mindset tracker</span><span class="legend">${MIND.map(([, l, c]) => `<span><b style="background:${c}"></b>${l}</span>`).join('')}</span></div>
     <div class="chart">${lines(mindSeries(days), 7)}</div>
@@ -275,7 +304,7 @@ V.home = () => {
     <p class="note">Oceniaj energię, skupienie i motywację w zakładce Zadania, pod każdym dniem.</p>
   </section>
   <section class="card"><h2 class="c">Dziś <a data-tab="habits">Nawyki ›</a></h2>
-    ${hs.length ? `<ul class="list">${hs.map((h) => { const on = habitDone(h.id, today); return `<li><button class="cb ${on ? 'on' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${today}" aria-label="${esc(h.name)}">${on ? CHECK : ''}</button><span class="dot" style="background:${esc(h.color)}"></span><span class="grow ${on ? 'done' : ''}">${esc(h.name)}</span></li>`; }).join('')}</ul>` : `<p class="empty">Brak nawyków. Dodaj je w zakładce Nawyki.</p>`}
+    ${hs.length ? `<ul class="list">${hs.map((h) => { const on = habitDone(h.id, today); return `<li><button class="cb ${on ? 'on' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${today}" aria-label="${esc(h.name)}">${on ? CHECK : ''}</button><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span><span class="grow ${on ? 'done' : ''}">${esc(h.name)}</span></li>`; }).join('')}</ul>` : `<p class="empty">Brak nawyków. Dodaj je w zakładce Nawyki.</p>`}
     <p class="note">${tt.filter((t) => t.done).length} z ${tt.length} zadań na dziś zrobione.</p>
   </section>
   <section class="card"><h2 class="c">Diary <a data-tab="diary">Pisz ›</a></h2>
@@ -307,8 +336,8 @@ V.tasks = () => {
     return `<section class="card day ${dk === today ? 'today' : ''}"><div><h3 class="c">${DAYS[i]}</h3><span class="dt">${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}</span></div>
     <div style="display:grid;place-items:center">${ring(sc[i].p, 110, 9)}</div>
     <span class="lab">Zadania</span>
-    <ul class="list" style="margin:0">${t.map((x) => `<li><button class="cb ${x.done ? 'on' : ''}" data-act="task" data-id="${esc(x.id)}" aria-label="Zrobione">${x.done ? CHECK : ''}</button><span class="grow ${x.done ? 'done' : ''}" style="overflow-wrap:anywhere">${esc(x.text)}</span><button class="x" data-act="deltask" data-id="${esc(x.id)}" aria-label="Usuń">×</button></li>`).join('') || '<li class="empty" style="border:0">Brak zadań</li>'}</ul>
-    <form class="addf" data-form="task" data-d="${dk}"><input class="inp" name="t" placeholder="+ Dodaj zadanie" maxlength="140" autocomplete="off"><button class="btn s m" aria-label="Dodaj">+</button></form>
+    <ul class="list" style="margin:0">${t.map((x) => `<li><button class="cb ${x.done ? 'on' : ''}" data-act="task" data-id="${esc(x.id)}" aria-label="Zrobione">${x.done ? CHECK : ''}</button>${catOf(x.cat) ? `<span class="dot" style="background:${catOf(x.cat)[2]}"></span>` : ''}<span class="grow ${x.done ? 'done' : ''}" style="overflow-wrap:anywhere">${esc(x.text)}</span><button class="x" data-act="deltask" data-id="${esc(x.id)}" aria-label="Usuń">×</button></li>`).join('') || '<li class="empty" style="border:0">Brak zadań</li>'}</ul>
+    <form data-form="task" data-d="${dk}" style="display:grid;gap:6px"><div class="addf"><input class="inp" name="t" placeholder="+ Dodaj zadanie" maxlength="140" autocomplete="off"><button class="btn s m" aria-label="Dodaj">+</button></div><select class="inp" name="c" aria-label="Kategoria" style="min-height:34px;padding:4px 8px;font-size:14px">${[['', 'Bez kategorii'], ...CATS].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></form>
     <span class="lab">Mindset</span>
     <div class="mind">${MIND.map(([k, l]) => `<label>${l}<input type="range" min="1" max="10" value="${m[k] || 5}" data-act="mind" data-d="${dk}" data-k="${k}" style="${m[k] ? '' : 'opacity:.4'}"><b>${m[k] || '–'}</b></label>`).join('')}</div>
     </section>`;
@@ -330,17 +359,17 @@ V.habits = () => {
   });
   const avg = stats.length ? Math.round(stats.reduce((a, s) => a + s.p, 0) / stats.length) : 0;
   return `<section class="card">
-    <div class="wkhead"><div><h2 class="c" style="font-size:24px">Nawyki</h2><span class="muted">${MN[mo]} ${y} · podsumowanie miesiąca</span></div><span class="grow"></span>
+    <div class="wkhead"><div><h2 class="c" style="font-size:24px">Nawyki</h2><span class="muted">${MN[mo]} ${y} · podsumowanie miesiąca</span><div class="legend" style="margin-top:6px">${CATS.map(([, l, c]) => `<span><b style="background:${c}"></b>${l}</span>`).join('')}</div></div><span class="grow"></span>
       <button class="btn s" data-act="hm" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><button class="btn s" data-act="hm" data-n="1" aria-label="Następny miesiąc">›</button><div style="text-align:center"><div class="lab">Średnio</div><div class="avg">${avg}%</div></div></div>
     ${hs.length ? `<div class="hgrid"><div style="min-width:${n * 27 + 330}px">
       <div style="display:flex;gap:8px;align-items:center"><span class="lab" style="width:170px">Trend dzienny</span><div class="chart grow" style="height:90px;margin:0">${lines([{color: '#35f2a6', vals: daily}], n)}</div><span style="width:150px"></span></div>
       <table class="ht"><thead><tr><th style="text-align:left" class="lab">Nawyk</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join('')}<th class="lab" style="text-align:left;padding-left:10px">Statystyki</th><th></th></tr></thead><tbody>
-      ${hs.map((h, hi) => `<tr><td class="hn"><span class="dot" style="background:${esc(h.color)}"></span>${esc(h.name)}</td>${[...Array(n)].map((_, i) => { const d = dk(i + 1), on = habitDone(h.id, d), fut = d > tk; return `<td><button class="hc ${on ? 'on' : ''} ${fut ? 'fut' : ''} ${d === tk ? 'td' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${i + 1}">${on ? CHECK : ''}</button></td>`; }).join('')}
+      ${hs.map((h, hi) => `<tr><td class="hn" data-act="cyclecat" data-id="${esc(h.id)}" style="cursor:pointer" title="Kliknij, aby zmienić kategorię"><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)};box-shadow:0 0 6px ${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span>${esc(h.name)}</td>${[...Array(n)].map((_, i) => { const d = dk(i + 1), on = habitDone(h.id, d), fut = d > tk; return `<td><button class="hc ${on ? 'on' : ''} ${fut ? 'fut' : ''} ${d === tk ? 'td' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${i + 1}">${on ? CHECK : ''}</button></td>`; }).join('')}
         <td class="st">${stats[hi].p}% <span class="o" title="Obecna seria">● ${stats[hi].cur}</span> <span class="y" title="Najdłuższa seria">★ ${stats[hi].best}</span></td><td><button class="x" data-act="delhab" data-id="${esc(h.id)}" aria-label="Usuń nawyk">×</button></td></tr>`).join('')}
       </tbody></table></div></div>
-      <p class="note">● obecna seria dni z rzędu · ★ najdłuższa seria w tym miesiącu</p>`
+      <p class="note">● obecna seria dni z rzędu · ★ najdłuższa seria w tym miesiącu · kliknij nazwę nawyku, aby zmienić kategorię</p>`
     : `<p class="empty">Nie masz jeszcze nawyków.</p><button class="btn m" data-act="presets">Dodaj zestaw startowy (pobudka, siłownia, czytanie…)</button>`}
-    <form class="form" data-form="habit"><input class="inp" name="n" placeholder="Nowy nawyk, np. Nauka 1 h" maxlength="40" required autocomplete="off"><div class="swatch">${COLORS.map((c) => `<button type="button" class="${c === ui.color ? 'on' : ''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Kolor"></button>`).join('')}</div><button class="btn m">Dodaj nawyk</button></form>
+    <form class="form" data-form="habit"><input class="inp" name="n" placeholder="Nowy nawyk, np. Nauka 1 h" maxlength="40" required autocomplete="off">${catPick('cat', ui.cat ?? 'sila', true)}<button class="btn m">Dodaj nawyk</button></form>
   </section>`;
 };
 
@@ -437,10 +466,11 @@ document.addEventListener('click', (ev) => {
   else if (A === 'mood') { flushDiary(); const e = raw['d_' + ui.diary] || {}; put('d_' + ui.diary, {...e, mood: e.mood === n ? null : n}); }
   else if (A === 'goal') { const g = raw[id]; if (g) put(id, {...g, cur: Math.max(0, (g.cur || 0) + n)}); }
   else if (A === 'color') { ui.color = b.dataset.c; document.querySelectorAll('.swatch button').forEach((x) => x.classList.toggle('on', x === b)); }
+  else if (A === 'cyclecat') { const h = raw[id]; if (h) { const order = ['sila', 'duch', 'glowa', '']; const nx = order[(order.indexOf(h.cat || '') + 1) % order.length]; put(id, {...h, cat: nx, color: catOf(nx) ? catOf(nx)[2] : '#35f2a6'}); } }
   else if (A === 'presets') {
     const tk = key(new Date()), base = Date.now();
-    [['Pobudka o 5:00', 0], ['Medytacja', 1], ['Siłownia', 2], ['Czytanie 10 stron', 3], ['Zdrowe jedzenie', 4], ['Plan na jutro', 5], ['Dziennik', 1], ['Zimny prysznic', 2], ['Bez social mediów', 5]]
-      .forEach(([name, c], i) => put('h_' + rid(), {name, color: COLORS[c], ts: base + i, from: tk}));
+    [['Pobudka o 5:00', 'sila'], ['Medytacja', 'duch'], ['Siłownia', 'sila'], ['Czytanie 10 stron', 'glowa'], ['Zdrowe jedzenie', 'sila'], ['Plan na jutro', 'glowa'], ['Dziennik', 'duch'], ['Zimny prysznic', 'sila'], ['Bez social mediów', 'glowa'], ['Wdzięczność', 'duch'], ['Nauka 1 h', 'glowa']]
+      .forEach(([name, c], i) => put('h_' + rid(), {name, cat: c, color: catOf(c)[2], ts: base + i, from: tk}));
   }
   else if (A === 'notif') enableNotif();
   else if (A === 'ics') { const e = raw[id]; if (e) icsFor({id, ...e}); }
@@ -467,8 +497,8 @@ const flushDiary = () => {
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   const f = ev.target, F = Object.fromEntries(new FormData(f)), kind = f.dataset.form;
-  if (kind === 'task') { const t = (F.t || '').trim(); if (!t) return; const inp = f.querySelector('input'); inp.value = ''; inp.blur(); if (put('t_' + rid(), {date: f.dataset.d, text: t, done: false, ts: Date.now()})) { const again = document.querySelector(`form[data-d="${f.dataset.d}"] input`); if (again) again.focus(); } }
-  else if (kind === 'habit') { const name = (F.n || '').trim(); if (!name) return; f.querySelector('input').blur(); put('h_' + rid(), {name, color: ui.color, ts: Date.now(), from: key(new Date())}); }
+  if (kind === 'task') { const t = (F.t || '').trim(); if (!t) return; const inp = f.querySelector('input'); inp.value = ''; inp.blur(); f.querySelector('select').blur(); if (put('t_' + rid(), {date: f.dataset.d, text: t, done: false, cat: F.c || '', ts: Date.now()})) { const again = document.querySelector(`form[data-d="${f.dataset.d}"] input`); if (again) again.focus(); } }
+  else if (kind === 'habit') { const name = (F.n || '').trim(); if (!name) return; f.querySelector('input').blur(); ui.cat = F.cat || ''; put('h_' + rid(), {name, cat: F.cat || '', color: catOf(F.cat) ? catOf(F.cat)[2] : '#35f2a6', ts: Date.now(), from: key(new Date())}); }
   else if (kind === 'goal') { document.activeElement.blur(); put('g_' + rid(), {title: F.title.trim(), target: Math.max(1, +F.target || 1), unit: F.unit.trim(), cur: 0, deadline: F.deadline || '', ts: Date.now()}); }
   else if (kind === 'event') { document.activeElement.blur(); if (!F.date) return; ui.sel = F.date; const d = parseKey(F.date); ui.cm = new Date(d.getFullYear(), d.getMonth(), 1); if (put('e_' + rid(), {title: F.title.trim(), kind: F.kind, date: F.date, time: F.time || '', rem: +F.rem || 0, notified: false, ts: Date.now()})) toast('Zapisano: ' + F.title.trim()); }
 });
