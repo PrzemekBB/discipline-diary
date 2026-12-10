@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Prywatne dane użytkownika: tylko właściciel może czytać i zapisywać.
+    match /users/{uid}/items/{item} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Ranking: każdy zalogowany widzi nazwę i punkty, zapisać można tylko własny wpis.
+    match /leaderboard/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'points', 'week', 'weekKey', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+        && request.resource.data.points is int && request.resource.data.points >= 0 && request.resource.data.points <= 10000000
+        && request.resource.data.week is int && request.resource.data.week >= 0 && request.resource.data.week <= 100000
+        && request.resource.data.weekKey is string && request.resource.data.weekKey.size() == 10
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Wszystko inne zablokowane.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

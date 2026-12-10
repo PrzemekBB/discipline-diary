@@ -144,6 +144,22 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
 .empty{color:var(--mute);font-size:14px;padding:10px 0}
+.auth{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 0%,#0f2a20 0%,var(--bg) 60%);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px 24px;overflow-y:auto}
+.auth[hidden]{display:none}
+.authbox{width:min(420px,100%);display:grid;gap:14px}
+.authbox h1{font-size:34px;line-height:1;margin:0;text-align:center}
+.authbox .sub{text-align:center;color:var(--mute);margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;color:var(--mute);border-radius:9px;padding:9px;font-weight:700}
+.seg button.on{background:#35f2a61a;color:var(--mint)}
+.aerr{color:var(--red);font-size:14px;min-height:20px;margin:0}
+.rk{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:1px solid transparent}
+.rk+.rk{margin-top:4px}
+.rk.me{border-color:var(--mintd);background:#35f2a60f}
+.rk .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-stretch:70%;font-weight:800;background:var(--panel2);border:1px solid var(--line)}
+.rk .n.g1{background:#ffcf4d;color:#1a1300;border:0;box-shadow:0 0 16px #ffcf4d66}.rk .n.g2{background:#cfd8dc;color:#111;border:0}.rk .n.g3{background:#e08a4f;color:#1a0d00;border:0}
+.rk .pt{font-stretch:70%;font-weight:800;font-size:20px;color:var(--mint);white-space:nowrap}
+.big{font-family:"Archivo";font-stretch:65%;font-weight:900;font-size:clamp(44px,9vw,72px);line-height:1;color:var(--mint);text-shadow:0 0 24px #35f2a655}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--mint);color:#02130b;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 40px #000a,0 0 30px #35f2a655;z-index:9;max-width:92vw;display:none}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}}
 @media (max-width:700px){.grid,.two{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.row2{grid-row:auto}.prog{grid-template-columns:minmax(0,1fr)}.bars{height:120px}.brand h1{font-size:22px}.week{grid-auto-columns:86%}}
@@ -159,6 +175,7 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
     </div>
     <div class="hr">
       <span class="sync" id="sync">Wczytuję…</span>
+      <button class="btn s" id="logout" hidden>Wyloguj</button>
       
       <span class="pill c" id="today"></span>
     </div>
@@ -169,11 +186,31 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
     <button data-tab="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Nawyki</button>
     <button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Cele</button>
     <button data-tab="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Diary</button>
+    <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Ranking</button>
     <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendarz</button>
   </nav>
   <main id="view"></main>
 </div>
+<section class="auth" id="auth" hidden>
+  <div class="authbox">
+    <div style="display:grid;place-items:center"><svg width="64" height="64" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#1a221e" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="none" stroke="#35f2a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 69" transform="rotate(-90 15 15)" style="filter:drop-shadow(0 0 4px #35f2a6)"/></svg></div>
+    <h1 class="c">Discipline Diary</h1>
+    <p class="sub">Nawyki, zadania i cele. Zbieraj punkty i wspinaj się w rankingu.</p>
+    <div class="seg"><button type="button" class="on" data-auth="login">Zaloguj się</button><button type="button" data-auth="register">Załóż konto</button></div>
+    <form data-form="auth" class="card" style="display:grid;gap:10px" novalidate>
+      <label class="lab" data-reg hidden>Nazwa w rankingu<input class="inp" name="name" maxlength="30" autocomplete="nickname" placeholder="np. Przemek B." style="margin-top:4px"></label>
+      <label class="lab">E-mail<input class="inp" name="email" type="email" autocomplete="email" required style="margin-top:4px"></label>
+      <label class="lab">Hasło<input class="inp" name="pass" type="password" autocomplete="current-password" minlength="6" required style="margin-top:4px"></label>
+      <label class="lab" data-reg hidden>Powtórz hasło<input class="inp" name="pass2" type="password" autocomplete="new-password" style="margin-top:4px"></label>
+      <p class="aerr" id="aerr" role="alert"></p>
+      <button class="btn m" id="asub">Zaloguj się</button>
+      <button type="button" class="lnk" data-auth="reset" style="justify-self:center">Nie pamiętam hasła</button>
+    </form>
+    <p class="note" style="text-align:center">Inni użytkownicy widzą tylko Twoją nazwę i punkty. E-mail i wszystkie wpisy są prywatne.</p>
+  </div>
+</section>
 <div class="toast" id="toast" role="status"></div>
+<script src="firebase-config.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -198,6 +235,8 @@ const MOODS = ['Słabo', 'Meh', 'OK', 'Dobrze', 'Świetnie'];
 const MIND = [['e', 'Energia', '#35f2a6'], ['f', 'Skupienie', '#ff5a6e'], ['m', 'Motywacja', '#a98bff']];
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#02130b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 
+var fb = null;
+let unsubs = [], lastPushed = '', pushT, canMigrate = false;
 let raw = {}, col = null, ready = false, tab = 'home', pendingRender = false, desktop = null;
 const ui = {wk: monday(new Date()), hm: new Date(new Date().getFullYear(), new Date().getMonth(), 1), cm: new Date(new Date().getFullYear(), new Date().getMonth(), 1), diary: key(new Date()), sel: key(new Date()), color: COLORS[0]};
 
@@ -247,15 +286,17 @@ const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(raw)); }
 const put = (id, obj) => {
   if (!ready) { toast('Chwileczkę, wczytuję dane…'); return false; }
   raw = {...raw, [id]: obj}; render();
-  if (col) col.doc(id).set(obj).catch((e) => toast('Nie zapisano (' + (e && e.code || 'błąd') + ')'));
+  if (fb && fb.user) fb.F.setDoc(fb.F.doc(fb.db, 'users', fb.user.uid, 'items', id), obj).catch((e) => toast('Nie zapisano (' + (e && e.code || 'błąd') + ')'));
   else saveLocal();
+  pushScore();
   return true;
 };
 const del = (id) => {
   if (!ready) return;
   const r = {...raw}; delete r[id]; raw = r; render();
-  if (col) col.doc(id).delete().catch(() => toast('Nie usunięto'));
+  if (fb && fb.user) fb.F.deleteDoc(fb.F.doc(fb.db, 'users', fb.user.uid, 'items', id)).catch(() => toast('Nie usunięto'));
   else saveLocal();
+  pushScore();
 };
 const setSync = (t) => { $('#sync').textContent = t; };
 const goLocal = (msg) => {
@@ -316,8 +357,9 @@ V.home = () => {
   <section class="card span2"><h2 class="c">Cele <a data-tab="goals">Wszystkie ›</a></h2>
     ${goals.length ? goals.map(goalRow).join('') : `<p class="empty">Nie masz jeszcze celów. Ustal pierwszy w zakładce Cele.</p>`}
   </section>
+  ${canMigrate ? `<section class="card" style="border-color:var(--mintd)"><h2 class="c">Dane z tego telefonu</h2><p class="note">Na tym urządzeniu są wpisy sprzed założenia konta. Przenieś je na konto, żeby były wszędzie i liczyły się do rankingu.</p><button class="btn m s" data-act="migrate" style="margin-top:8px">Przenieś na konto</button></section>` : ''}
   <section class="card"><h2 class="c">Kopia zapasowa</h2>
-    <p class="note">Dane są zapisane tylko na tym urządzeniu. Zrób kopię, żeby przenieść je na inny telefon lub komputer.</p>
+    <p class="note">${fb && fb.user ? 'Dane są na Twoim koncie i synchronizują się między urządzeniami. Kopia to dodatkowe zabezpieczenie.' : 'Dane są zapisane tylko na tym urządzeniu. Zrób kopię, żeby przenieść je na inny telefon lub komputer.'}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn s m" data-act="export">Zapisz kopię</button><label class="btn s" style="display:inline-flex;align-items:center">Wczytaj kopię<input type="file" accept=".json,application/json" id="importf" hidden></label></div>
   </section>
   </div>`;
@@ -427,6 +469,41 @@ V.cal = () => {
   </section></div>`;
 };
 
+// ---------- points & ranking ----------
+const PTS = {habit: 10, task: 5, step: 2, goal: 50};
+const weekKey = () => key(monday(new Date()));
+const points = () => {
+  const wk = monday(new Date()), wkS = key(wk), wkE = key(addDays(wk, 6)), cw = weekKey();
+  let all = 0, week = 0;
+  for (const l of all_('l_')) { const n = Array.isArray(l.days) ? l.days.length : 0; all += n * PTS.habit; for (const d of (l.days || [])) { const dk = l.ym + '-' + pad(d); if (dk >= wkS && dk <= wkE) week += PTS.habit; } }
+  for (const t of all_('t_')) if (t.done) { all += PTS.task; if (t.date >= wkS && t.date <= wkE) week += PTS.task; }
+  for (const g of all_('g_')) {
+    const done = g.target > 0 && (g.cur || 0) >= g.target;
+    all += Math.min(g.cur || 0, g.target || 0) * PTS.step + (done ? PTS.goal : 0);
+    week += ((g.hist && g.hist[cw]) || 0) * PTS.step + (done && g.doneWeek === cw ? PTS.goal : 0);
+  }
+  return {all: Math.round(all), week: Math.max(0, Math.round(week))};
+};
+const all_ = (p) => Object.keys(raw).filter((k) => k.startsWith(p)).map((id) => ({id, ...raw[id]}));
+let board = {all: null, week: null};
+V.rank = () => {
+  const me = points(), mode = ui.rk || 'week';
+  if (!fb || !fb.user) return `<section class="card"><h2 class="c">Ranking</h2><p class="empty">Ranking działa po zalogowaniu. Twoje punkty: tydzień ${me.week}, ogółem ${me.all}.</p></section>`;
+  const list = board[mode];
+  const rows = list ? list.map((r, i) => `<div class="rk ${r.id === fb.user.uid ? 'me' : ''}"><span class="n ${i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span><span class="grow" style="font-weight:700;overflow-wrap:anywhere">${esc(r.name)}${r.id === fb.user.uid ? ' <span class="tag">Ty</span>' : ''}</span><span class="pt">${mode === 'week' ? r.week : r.points}</span></div>`).join('') : '<p class="empty">Wczytuję ranking…</p>';
+  const pos = list ? list.findIndex((r) => r.id === fb.user.uid) : -1;
+  return `<div class="two"><section class="card">
+    <div class="wkhead" style="margin:0 0 10px"><h2 class="c">Ranking</h2><span class="grow"></span><div class="seg" style="width:230px"><button class="${mode === 'week' ? 'on' : ''}" data-act="rk" data-m="week">Ten tydzień</button><button class="${mode === 'all' ? 'on' : ''}" data-act="rk" data-m="all">Ogółem</button></div></div>
+    ${list && !list.length ? '<p class="empty">Nikt jeszcze nie zdobył punktów. Bądź pierwszy!</p>' : rows}
+  </section>
+  <section class="card"><h2 class="c">Twoje punkty</h2>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:12px"><div><div class="lab">Ten tydzień</div><div class="big">${me.week}</div></div><div><div class="lab">Ogółem</div><div class="big" style="color:var(--ink);text-shadow:none">${me.all}</div></div></div>
+    <p class="muted" style="margin:10px 0 0">${pos >= 0 ? 'Miejsce w rankingu: <b style="color:var(--mint)">' + (pos + 1) + '</b>' : ''}</p>
+    <ul class="list"><li><span class="grow">Wykonany nawyk</span><b>+${PTS.habit}</b></li><li><span class="grow">Zrobione zadanie</span><b>+${PTS.task}</b></li><li><span class="grow">Krok w celu (+1)</span><b>+${PTS.step}</b></li><li><span class="grow">Osiągnięty cel</span><b>+${PTS.goal}</b></li></ul>
+    <form data-form="rename" style="display:grid;gap:8px;margin-top:14px"><label class="lab">Nazwa w rankingu<input class="inp" name="name" maxlength="30" value="${esc(fb.user.displayName || '')}" style="margin-top:4px"></label><button class="btn s">Zmień nazwę</button></form>
+  </section></div>`;
+};
+
 // ---------- render ----------
 const render = () => {
   const a = document.activeElement;
@@ -464,7 +541,9 @@ document.addEventListener('click', (ev) => {
   else if (A === 'dd') { flushDiary(); ui.diary = n === 0 ? key(new Date()) : key(addDays(parseKey(ui.diary), n)); render(); }
   else if (A === 'opendiary') { flushDiary(); ui.diary = b.dataset.d; render(); }
   else if (A === 'mood') { flushDiary(); const e = raw['d_' + ui.diary] || {}; put('d_' + ui.diary, {...e, mood: e.mood === n ? null : n}); }
-  else if (A === 'goal') { const g = raw[id]; if (g) put(id, {...g, cur: Math.max(0, (g.cur || 0) + n)}); }
+  else if (A === 'goal') { const g = raw[id]; if (g) { const cw = weekKey(), cur = Math.max(0, (g.cur || 0) + n), hist = {...(g.hist || {})}; if (cur !== (g.cur || 0)) hist[cw] = Math.max(0, (hist[cw] || 0) + (cur - (g.cur || 0))); const done = g.target > 0 && cur >= g.target; put(id, {...g, cur, hist, doneWeek: done ? (g.doneWeek || cw) : ''}); } }
+  else if (A === 'rk') { ui.rk = b.dataset.m; render(); }
+  else if (A === 'migrate') migrate();
   else if (A === 'color') { ui.color = b.dataset.c; document.querySelectorAll('.swatch button').forEach((x) => x.classList.toggle('on', x === b)); }
   else if (A === 'cyclecat') { const h = raw[id]; if (h) { const order = ['sila', 'duch', 'glowa', '']; const nx = order[(order.indexOf(h.cat || '') + 1) % order.length]; put(id, {...h, cat: nx, color: catOf(nx) ? catOf(nx)[2] : '#35f2a6'}); } }
   else if (A === 'presets') {
@@ -497,6 +576,8 @@ const flushDiary = () => {
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   const f = ev.target, F = Object.fromEntries(new FormData(f)), kind = f.dataset.form;
+  if (kind === 'auth') { authSubmit(f); return; }
+  if (kind === 'rename') { const nm = (F.name || '').trim().slice(0, 30); if (nm.length < 2 || !fb || !fb.user) { toast('Nazwa musi mieć co najmniej 2 znaki.'); return; } document.activeElement.blur(); fb.U.updateProfile(fb.user, {displayName: nm}).then(() => { lastPushed = ''; pushScore(); showWho(); toast('Zmieniono nazwę'); render(); }).catch(() => toast('Nie udało się zmienić nazwy')); return; }
   if (kind === 'task') { const t = (F.t || '').trim(); if (!t) return; const inp = f.querySelector('input'); inp.value = ''; inp.blur(); f.querySelector('select').blur(); if (put('t_' + rid(), {date: f.dataset.d, text: t, done: false, cat: F.c || '', ts: Date.now()})) { const again = document.querySelector(`form[data-d="${f.dataset.d}"] input`); if (again) again.focus(); } }
   else if (kind === 'habit') { const name = (F.n || '').trim(); if (!name) return; f.querySelector('input').blur(); ui.cat = F.cat || ''; put('h_' + rid(), {name, cat: F.cat || '', color: catOf(F.cat) ? catOf(F.cat)[2] : '#35f2a6', ts: Date.now(), from: key(new Date())}); }
   else if (kind === 'goal') { document.activeElement.blur(); put('g_' + rid(), {title: F.title.trim(), target: Math.max(1, +F.target || 1), unit: F.unit.trim(), cur: 0, deadline: F.deadline || '', ts: Date.now()}); }
@@ -572,7 +653,7 @@ render();
 setInterval(() => { if (tab === 'home' || tab === 'cal') render(); }, 60000);
 
 const PROF = 'discipline-diary-profile';
-const showWho = () => { let p = ''; try { p = localStorage.getItem(PROF) || ''; } catch (e) {} $('#who').textContent = p || 'Dotknij, aby wpisać imię i uczelnię'; };
+const showWho = () => { let p = ''; try { p = localStorage.getItem(PROF) || ''; } catch (e) {} const acc = (typeof fb !== 'undefined' && fb && fb.user && fb.user.displayName) ? fb.user.displayName : ''; $('#who').textContent = acc && p ? acc + ' · ' + p : (acc || p || 'Dotknij, aby wpisać imię i uczelnię'); };
 const editWho = () => {
   const w = $('#who'); if (w.querySelector('input')) return;
   let p = ''; try { p = localStorage.getItem(PROF) || ''; } catch (e) {}
@@ -584,7 +665,114 @@ const editWho = () => {
 $('#who').addEventListener('click', editWho);
 $('#who').addEventListener('keydown', (e) => { if (e.key === 'Enter') editWho(); });
 showWho();
-goLocal('Zapisano na tym urządzeniu');
+
+// ---------- accounts (Firebase) ----------
+const AERR = {'auth/invalid-credential': 'Zły e-mail lub hasło.', 'auth/wrong-password': 'Zły e-mail lub hasło.', 'auth/user-not-found': 'Nie ma konta z tym e-mailem.', 'auth/email-already-in-use': 'Ten e-mail ma już konto. Zaloguj się.', 'auth/weak-password': 'Hasło musi mieć co najmniej 6 znaków.', 'auth/invalid-email': 'Nieprawidłowy adres e-mail.', 'auth/too-many-requests': 'Za dużo prób. Spróbuj za chwilę.', 'auth/network-request-failed': 'Brak internetu. Sprawdź połączenie.', 'auth/missing-password': 'Wpisz hasło.'};
+let authMode = 'login';
+const setAuthMode = (m) => {
+  authMode = m;
+  document.querySelectorAll('[data-auth="login"],[data-auth="register"]').forEach((b) => b.classList.toggle('on', b.dataset.auth === m));
+  document.querySelectorAll('[data-reg]').forEach((x) => { x.hidden = m !== 'register'; });
+  $('#asub').textContent = m === 'register' ? 'Załóż konto' : 'Zaloguj się';
+  $('[name="pass"]').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+  $('#aerr').textContent = '';
+};
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-auth]'); if (!b) return;
+  if (b.dataset.auth === 'reset') {
+    const email = $('#auth [name="email"]').value.trim();
+    if (!email) { $('#aerr').textContent = 'Wpisz e-mail, a wyślę link do zmiany hasła.'; return; }
+    try { await fb.U.sendPasswordResetEmail(fb.auth, email); $('#aerr').textContent = ''; toast('Wysłano link do zmiany hasła na ' + email); } catch (e) { $('#aerr').textContent = AERR[e.code] || 'Nie udało się wysłać linku.'; }
+    return;
+  }
+  setAuthMode(b.dataset.auth);
+});
+const authSubmit = async (f) => {
+  const F = Object.fromEntries(new FormData(f)), err = $('#aerr'), btn = $('#asub');
+  const email = (F.email || '').trim(), pass = F.pass || '', name = (F.name || '').trim();
+  err.textContent = '';
+  if (authMode === 'register') {
+    if (name.length < 2) { err.textContent = 'Wpisz nazwę (min. 2 znaki), będzie widoczna w rankingu.'; return; }
+    if (pass.length < 6) { err.textContent = AERR['auth/weak-password']; return; }
+    if (pass !== F.pass2) { err.textContent = 'Hasła się różnią.'; return; }
+  }
+  btn.disabled = true;
+  try {
+    if (authMode === 'register') {
+      const cred = await fb.U.createUserWithEmailAndPassword(fb.auth, email, pass);
+      await fb.U.updateProfile(cred.user, {displayName: name});
+      startUser(cred.user);
+    } else await fb.U.signInWithEmailAndPassword(fb.auth, email, pass);
+  } catch (e) { err.textContent = AERR[e.code] || ('Błąd: ' + (e.code || e.message)); }
+  btn.disabled = false;
+};
+const pushScore = () => {
+  if (!fb || !fb.user || !ready) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    const p = points(), name = (fb.user.displayName || 'Bez nazwy').slice(0, 30), sig = [p.all, p.week, name, weekKey()].join('|');
+    if (sig === lastPushed) return;
+    lastPushed = sig;
+    fb.F.setDoc(fb.F.doc(fb.db, 'leaderboard', fb.user.uid), {name, points: p.all, week: p.week, weekKey: weekKey(), updatedAt: fb.F.serverTimestamp()}).catch(() => { lastPushed = ''; });
+  }, 1500);
+};
+const listenBoard = () => {
+  const F = fb.F, lb = F.collection(fb.db, 'leaderboard');
+  const toRows = (snap) => { const r = []; snap.forEach((d) => { const v = d.data(); r.push({id: d.id, name: String(v.name || '?'), points: +v.points || 0, week: +v.week || 0}); }); return r; };
+  unsubs.push(F.onSnapshot(F.query(lb, F.orderBy('points', 'desc'), F.limit(100)), (s) => { board.all = toRows(s); if (tab === 'rank') render(); }, () => {}));
+  unsubs.push(F.onSnapshot(F.query(lb, F.where('weekKey', '==', weekKey())), (s) => { board.week = toRows(s).sort((a, b) => b.week - a.week).slice(0, 100); if (tab === 'rank') render(); }, () => {}));
+};
+const migrate = async () => {
+  let local = {}; try { local = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) {}
+  const ids = Object.keys(local); if (!ids.length) return;
+  try {
+    for (let i = 0; i < ids.length; i += 400) {
+      const bt = fb.F.writeBatch(fb.db);
+      ids.slice(i, i + 400).forEach((id) => bt.set(fb.F.doc(fb.db, 'users', fb.user.uid, 'items', id), local[id]));
+      await bt.commit();
+    }
+    try { localStorage.setItem(LS + '-przeniesione', JSON.stringify(local)); localStorage.removeItem(LS); } catch (e) {}
+    canMigrate = false; toast('Przeniesiono ' + ids.length + ' wpisów na Twoje konto.');
+  } catch (e) { toast('Nie udało się przenieść danych.'); }
+};
+const startUser = (u) => {
+  if (fb.user && fb.user.uid === u.uid && unsubs.length) { fb.user = u; showWho(); return; }
+  unsubs.forEach((f) => f()); unsubs = [];
+  fb.user = u; raw = {}; ready = false; lastPushed = ''; board = {all: null, week: null};
+  $('#auth').hidden = true; $('#logout').hidden = false; showWho(); setSync('Synchronizuję…'); render();
+  const t = setTimeout(() => { if (!ready) { ready = true; setSync('Offline · zmiany zapiszą się później'); render(); } }, 6000);
+  unsubs.push(fb.F.onSnapshot(fb.F.collection(fb.db, 'users', u.uid, 'items'), {includeMetadataChanges: true}, (snap) => {
+    const r = {}; snap.forEach((d) => { r[d.id] = d.data(); }); raw = r;
+    if (!snap.metadata.fromCache || snap.size) { if (!ready) { ready = true; clearTimeout(t); } }
+    if (!snap.metadata.fromCache) {
+      setSync(snap.metadata.hasPendingWrites ? 'Zapisuję…' : 'Zsynchronizowano');
+      let local = {}; try { local = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) {}
+      canMigrate = Object.keys(local).length > 0;
+      checkReminders(); pushScore();
+    } else setSync('Offline · zmiany zapiszą się później');
+    render();
+  }, (e) => { clearTimeout(t); ready = true; setSync('Błąd synchronizacji (' + (e.code || '') + ')'); render(); }));
+  listenBoard();
+};
+$('#logout').addEventListener('click', async () => { try { await fb.U.signOut(fb.auth); } catch (e) {} });
+const showAuth = () => {
+  unsubs.forEach((f) => f()); unsubs = [];
+  if (fb) fb.user = null;
+  raw = {}; ready = false; $('#logout').hidden = true; $('#auth').hidden = false; setAuthMode(authMode); render(); showWho();
+};
+const initFirebase = async () => {
+  try {
+    const [A, U, F] = await Promise.all([import('./fb/firebase-app.js'), import('./fb/firebase-auth.js'), import('./fb/firebase-firestore.js')]);
+    const app = A.initializeApp(window.FIREBASE_CONFIG);
+    const auth = U.getAuth(app);
+    let db;
+    try { db = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); } catch (e) { db = F.getFirestore(app); }
+    fb = {A, U, F, app, auth, db, user: null};
+    U.onAuthStateChanged(auth, (u) => { if (u) startUser(u); else showAuth(); });
+  } catch (e) { goLocal('Nie udało się połączyć z kontem · zapis lokalny'); }
+};
+if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) { setSync('Łączę…'); initFirebase(); }
+else goLocal('Zapisano na tym urządzeniu');
 checkReminders();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkReminders(); render(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
