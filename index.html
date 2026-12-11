@@ -177,6 +177,10 @@ html[data-theme=light] .toast{color:#fff}
 .seg2 button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-weight:600;color:var(--mute)}
 .seg2 button.on{background:var(--mint);color:#02130b}
 html[data-theme=light] .seg2 button.on{color:#fff}
+.gear{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);display:grid;place-items:center;padding:0}
+.gear:hover{color:var(--mint);border-color:var(--mintd)}
+.sheet{position:fixed;inset:0;z-index:25;background:#000a;backdrop-filter:blur(3px);place-items:start center;padding:max(70px,env(safe-area-inset-top)) 14px 24px;overflow-y:auto}
+.sbox{width:min(420px,100%);box-shadow:0 20px 60px #000a}
 </style>
 </head>
 <body>
@@ -190,6 +194,7 @@ html[data-theme=light] .seg2 button.on{color:#fff}
       <span class="sync" id="sync">Wczytuję…</span>
             
       <span class="pill c" id="today"></span>
+      <button class="gear" id="gear" aria-label="Ustawienia" title="Ustawienia"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
   <nav class="tabs" id="tabs">
@@ -202,6 +207,7 @@ html[data-theme=light] .seg2 button.on{color:#fff}
     <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendarz</button>
   </nav>
   <main id="view"></main>
+  <div class="sheet" id="settings" style="display:none"></div>
 </div>
 <section class="auth" id="auth" hidden>
   <div class="authbox">
@@ -454,16 +460,7 @@ V.home = () => {
   <section class="card span2"><h2 class="c">Cele <a data-tab="goals">Wszystkie ›</a></h2>
     ${goals.length ? goals.map(goalRow).join('') : `<p class="empty">Nie masz jeszcze celów. Ustal pierwszy w zakładce Cele.</p>`}
   </section>
-  <section class="card"><h2 class="c">Ustawienia</h2>
-    <span class="lab" style="display:block;margin-top:10px">Wygląd</span>
-    <div class="seg2" role="group" aria-label="Tryb"><button data-act="theme" data-v="dark" class="${theme() === 'dark' ? 'on' : ''}">🌙 Ciemny</button><button data-act="theme" data-v="light" class="${theme() === 'light' ? 'on' : ''}">☀️ Jasny</button></div>
-    ${fb && fb.user ? `<span class="lab" style="display:block;margin-top:16px">Konto</span><p class="note" style="margin:4px 0 10px">Zalogowano jako <b>${esc(fb.user.displayName || 'bez nazwy')}</b></p><button class="btn" data-act="logout" style="width:100%">Wyloguj</button>` : ''}
-  </section>
   ${canMigrate ? `<section class="card" style="border-color:var(--mintd)"><h2 class="c">Dane z tego telefonu</h2><p class="note">Na tym urządzeniu są wpisy sprzed założenia konta. Przenieś je na konto, żeby były wszędzie i liczyły się do rankingu.</p><button class="btn m s" data-act="migrate" style="margin-top:8px">Przenieś na konto</button></section>` : ''}
-  <section class="card"><h2 class="c">Kopia zapasowa</h2>
-    <p class="note">${fb && fb.user ? 'Dane są na Twoim koncie i synchronizują się między urządzeniami. Kopia to dodatkowe zabezpieczenie.' : 'Dane są zapisane tylko na tym urządzeniu. Zrób kopię, żeby przenieść je na inny telefon lub komputer.'}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn s m" data-act="export">Zapisz kopię</button><label class="btn s" style="display:inline-flex;align-items:center">Wczytaj kopię<input type="file" accept=".json,application/json" id="importf" hidden></label></div>
-  </section>
   </div>`;
 };
 const evRow = (e, act) => { const d = evTime(e); return `<div class="ev"><div class="evd"><b>${d.getDate()}</b><small>${MG[d.getMonth()].slice(0, 3)}</small></div><div class="grow"><div style="font-weight:600">${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rep ? ' · ↻ ' + esc(repLabel(e)) : ''}</div></div><span class="cd">${until(d)}</span>${act === 'x' ? `<button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : act ? `<button class="btn s" data-act="editev" data-id="${esc(e.id)}">Edytuj</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : ''}</div>`; };
@@ -612,6 +609,17 @@ V.rank = () => {
 };
 
 // ---------- render ----------
+const settingsHTML = () => `<div class="sbox card" role="dialog" aria-modal="true" aria-label="Ustawienia"><h2 class="c">Ustawienia <button class="x" data-act="closeset" aria-label="Zamknij">×</button></h2>
+    <span class="lab" style="display:block;margin-top:14px">Wygląd</span>
+    <div class="seg2" role="group" aria-label="Tryb"><button data-act="theme" data-v="dark" class="${theme() === 'dark' ? 'on' : ''}">🌙 Ciemny</button><button data-act="theme" data-v="light" class="${theme() === 'light' ? 'on' : ''}">☀️ Jasny</button></div>
+    <span class="lab" style="display:block;margin-top:16px">Kopia zapasowa</span>
+    <p class="note" style="margin:4px 0 0">${fb && fb.user ? 'Dane są na Twoim koncie i synchronizują się między urządzeniami. Kopia to dodatkowe zabezpieczenie.' : 'Dane są zapisane tylko na tym urządzeniu. Zrób kopię, żeby przenieść je na inny telefon lub komputer.'}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn s m" data-act="export">Zapisz kopię</button><label class="btn s" style="display:inline-flex;align-items:center">Wczytaj kopię<input type="file" accept=".json,application/json" id="importf" hidden></label></div>
+    ${fb && fb.user ? `<span class="lab" style="display:block;margin-top:16px">Konto</span><p class="note" style="margin:4px 0 10px">Zalogowano jako <b>${esc(fb.user.displayName || 'bez nazwy')}</b></p><button class="btn" data-act="logout" style="width:100%">Wyloguj</button>` : ''}
+  </div>`;
+const openSettings = () => { const el = $('#settings'); el.innerHTML = settingsHTML(); el.style.display = 'grid'; };
+const closeSettings = () => { const el = $('#settings'); el.style.display = 'none'; el.innerHTML = ''; };
+const refreshSettings = () => { const el = $('#settings'); if (el && el.style.display === 'grid') el.innerHTML = settingsHTML(); };
 const render = () => {
   const a = document.activeElement;
   if (a && $('#view').contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox') || a.tagName === 'SELECT')) { pendingRender = true; return; }
@@ -622,7 +630,7 @@ const render = () => {
   const wk1 = document.querySelector('#view .week');
   if (wk1) { const td = wk1.querySelector('.day.today'); if (ui.toToday && td) { wk1.style.scrollSnapType = 'none'; wk1.scrollLeft = td.getBoundingClientRect().left - wk1.getBoundingClientRect().left + wk1.scrollLeft; wk1.style.scrollSnapType = ''; } else if (sl != null) wk1.scrollLeft = sl; }
   ui.toToday = false;
-  updNotif();
+  updNotif(); refreshSettings();
 };
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender) render(); }, 0));
 const go = (t) => { if (!V[t]) return; tab = t; if (t === 'tasks') { ui.wk = monday(new Date()); ui.toToday = true; } pendingRender = false; if (document.activeElement) document.activeElement.blur(); render(); if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t); window.scrollTo({top: 0}); };
@@ -650,7 +658,8 @@ document.addEventListener('click', (ev) => {
   else if (A === 'editev') { if (!raw[id]) return; ui.editEv = id; render(); setTimeout(() => { const f = document.querySelector('form[data-form="event"]'); if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); } }, 60); }
   else if (A === 'canceled') { ui.editEv = null; render(); }
   else if (A === 'theme') setTheme(b.dataset.v);
-  else if (A === 'logout') doLogout();
+  else if (A === 'closeset') closeSettings();
+  else if (A === 'logout') { closeSettings(); doLogout(); }
   else if (A === 'cm') { ui.cm = new Date(ui.cm.getFullYear(), ui.cm.getMonth() + n, 1); render(); }
   else if (A === 'sel') { ui.sel = b.dataset.d; render(); }
   else if (A === 'dd') { flushDiary(); ui.diary = n === 0 ? key(new Date()) : key(addDays(parseKey(ui.diary), n)); render(); }
@@ -771,6 +780,9 @@ setInterval(checkReminders, 30000);
 
 // ---------- startup ----------
 $('#today').textContent = fmtLong(new Date());
+$('#gear').addEventListener('click', openSettings);
+$('#settings').addEventListener('click', (ev) => { if (ev.target.id === 'settings') closeSettings(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeSettings(); });
 const h0 = location.hash.slice(1); if (V[h0]) tab = h0; ui.toToday = true;
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== tab) go(h); });
 render();
