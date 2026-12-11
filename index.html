@@ -88,8 +88,8 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .cb.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 12px #35f2a677}
 .cb svg{width:13px;height:13px}
 .done{color:var(--mute);text-decoration:line-through}
-.x{border:0;background:none;color:var(--dim);font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}
-.x:hover{color:var(--red)}
+.x{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-size:16px;line-height:1;min-width:30px;height:30px;padding:0 8px;border-radius:9px;display:inline-grid;place-items:center;font-stretch:100%;text-transform:none;letter-spacing:0}
+.x:hover{color:var(--red);border-color:var(--red)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .ev{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .ev:first-child{border-top:0}
@@ -414,14 +414,14 @@ V.home = () => {
     <p class="note">Oceniaj energię, skupienie i motywację w zakładce Zadania, pod każdym dniem.</p>
   </section>
   <section class="card"><h2 class="c">Dziś <a data-tab="habits">Nawyki ›</a></h2>
-    ${hs.length ? `<ul class="list">${hs.map((h) => { const on = habitDone(h.id, today); return `<li><button class="cb ${on ? 'on' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${today}" aria-label="${esc(h.name)}">${on ? CHECK : ''}</button><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span><span class="grow ${on ? 'done' : ''}">${esc(h.name)}</span></li>`; }).join('')}</ul>` : `<p class="empty">Brak nawyków. Dodaj je w zakładce Nawyki.</p>`}
+    ${hs.length ? `<ul class="list">${hs.map((h) => { const on = habitDone(h.id, today); return `<li><button class="cb ${on ? 'on' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${today}" aria-label="${esc(h.name)}">${on ? CHECK : ''}</button><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span><span class="grow ${on ? 'done' : ''}">${esc(h.name)}</span><button class="x" data-act="delhab" data-id="${esc(h.id)}" aria-label="Usuń nawyk">×</button></li>`; }).join('')}</ul>` : `<p class="empty">Brak nawyków. Dodaj je w zakładce Nawyki.</p>`}
     <p class="note">${tt.filter((t) => t.done).length} z ${tt.length} zadań na dziś zrobione.</p>
   </section>
   <section class="card"><h2 class="c">Diary <a data-tab="diary">Pisz ›</a></h2>
     ${dia && (dia.text || dia.mood) ? `<p class="lab" style="margin:10px 0 4px">Nastrój: ${dia.mood ? MOODS[dia.mood - 1] : '—'}</p><p style="margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">${esc(dia.text || '')}</p>` : `<p class="empty">Jeszcze nic dziś nie zapisałeś. Jak minął dzień?</p><button class="btn m s" data-tab="diary">Nowy wpis</button>`}
   </section>
   <section class="card"><h2 class="c">Kalendarz <a data-tab="cal">Wszystkie ›</a></h2>
-    ${up.length ? `<div style="margin-top:8px">${up.map(evRow).join('')}</div>` : `<p class="empty">Brak nadchodzących wydarzeń. Dodaj egzamin albo fryzjera.</p><button class="btn m s" data-tab="cal">Dodaj wydarzenie</button>`}
+    ${up.length ? `<div style="margin-top:8px">${up.map((e) => evRow(e, 'x')).join('')}</div>` : `<p class="empty">Brak nadchodzących wydarzeń. Dodaj egzamin albo fryzjera.</p><button class="btn m s" data-tab="cal">Dodaj wydarzenie</button>`}
   </section>
   <section class="card span2"><h2 class="c">Cele <a data-tab="goals">Wszystkie ›</a></h2>
     ${goals.length ? goals.map(goalRow).join('') : `<p class="empty">Nie masz jeszcze celów. Ustal pierwszy w zakładce Cele.</p>`}
@@ -438,8 +438,8 @@ V.home = () => {
   </section>
   </div>`;
 };
-const evRow = (e, act) => { const d = evTime(e); return `<div class="ev"><div class="evd"><b>${d.getDate()}</b><small>${MG[d.getMonth()].slice(0, 3)}</small></div><div class="grow"><div style="font-weight:600">${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rep ? ' · ↻ ' + esc(repLabel(e)) : ''}</div></div><span class="cd">${until(d)}</span>${act ? `<button class="btn s" data-act="editev" data-id="${esc(e.id)}">Edytuj</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : ''}</div>`; };
-const goalRow = (g) => { const p = g.target > 0 ? Math.min(1, (g.cur || 0) / g.target) : 0; return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.title)}</b><span class="muted" style="white-space:nowrap">${g.cur || 0} / ${g.target} ${esc(g.unit || '')} · ${Math.round(p * 100)}%</span></div><div class="gbar"><i style="width:${p * 100}%"></i></div></div>`; };
+const evRow = (e, act) => { const d = evTime(e); return `<div class="ev"><div class="evd"><b>${d.getDate()}</b><small>${MG[d.getMonth()].slice(0, 3)}</small></div><div class="grow"><div style="font-weight:600">${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(e.kind || 'Inne')}${e.time ? ' · ' + esc(e.time) : ''}${e.rep ? ' · ↻ ' + esc(repLabel(e)) : ''}</div></div><span class="cd">${until(d)}</span>${act === 'x' ? `<button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : act ? `<button class="btn s" data-act="editev" data-id="${esc(e.id)}">Edytuj</button><button class="x" data-act="delev" data-id="${esc(e.id)}" aria-label="Usuń">×</button>` : ''}</div>`; };
+const goalRow = (g) => { const p = g.target > 0 ? Math.min(1, (g.cur || 0) / g.target) : 0; return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.title)}</b><span style="display:flex;gap:6px;align-items:center"><span class="muted" style="white-space:nowrap">${g.cur || 0} / ${g.target} ${esc(g.unit || '')} · ${Math.round(p * 100)}%</span><button class="x" data-act="delgoal" data-id="${esc(g.id)}" aria-label="Usuń cel">×</button></span></div><div class="gbar"><i style="width:${p * 100}%"></i></div></div>`; };
 
 V.tasks = () => {
   const today = key(new Date());
@@ -479,9 +479,9 @@ V.habits = () => {
       <button class="btn s" data-act="hm" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><button class="btn s" data-act="hm" data-n="1" aria-label="Następny miesiąc">›</button><div style="text-align:center"><div class="lab">Średnio</div><div class="avg">${avg}%</div></div></div>
     ${hs.length ? `<div class="hgrid"><div style="min-width:${n * 27 + 330}px">
       <div style="display:flex;gap:8px;align-items:center"><span class="lab" style="width:170px">Trend dzienny</span><div class="chart grow" style="height:90px;margin:0">${lines([{color: '#35f2a6', vals: daily}], n)}</div><span style="width:150px"></span></div>
-      <table class="ht"><thead><tr><th style="text-align:left" class="lab">Nawyk</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join('')}<th class="lab" style="text-align:left;padding-left:10px">Statystyki</th><th></th></tr></thead><tbody>
-      ${hs.map((h, hi) => `<tr><td class="hn" data-act="cyclecat" data-id="${esc(h.id)}" style="cursor:pointer" title="Kliknij, aby zmienić kategorię"><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)};box-shadow:0 0 6px ${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span>${esc(h.name)}</td>${[...Array(n)].map((_, i) => { const d = dk(i + 1), on = habitDone(h.id, d), fut = d > tk; return `<td><button class="hc ${on ? 'on' : ''} ${fut ? 'fut' : ''} ${d === tk ? 'td' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${i + 1}">${on ? CHECK : ''}</button></td>`; }).join('')}
-        <td class="st">${stats[hi].p}% <span class="o" title="Obecna seria">● ${stats[hi].cur}</span> <span class="y" title="Najdłuższa seria">★ ${stats[hi].best}</span></td><td><button class="x" data-act="delhab" data-id="${esc(h.id)}" aria-label="Usuń nawyk">×</button></td></tr>`).join('')}
+      <table class="ht"><thead><tr><th style="text-align:left" class="lab">Nawyk</th>${[...Array(n)].map((_, i) => `<th>${i + 1}</th>`).join('')}<th class="lab" style="text-align:left;padding-left:10px">Statystyki</th></tr></thead><tbody>
+      ${hs.map((h, hi) => `<tr><td class="hn" data-act="cyclecat" data-id="${esc(h.id)}" style="cursor:pointer" title="Kliknij, aby zmienić kategorię"><span class="dot" style="background:${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)};box-shadow:0 0 6px ${esc(catOf(h.cat) ? catOf(h.cat)[2] : h.color)}"></span>${esc(h.name)}<button class="x" data-act="delhab" data-id="${esc(h.id)}" aria-label="Usuń nawyk" style="margin-left:8px;vertical-align:middle">×</button></td>${[...Array(n)].map((_, i) => { const d = dk(i + 1), on = habitDone(h.id, d), fut = d > tk; return `<td><button class="hc ${on ? 'on' : ''} ${fut ? 'fut' : ''} ${d === tk ? 'td' : ''}" data-act="hab" data-h="${esc(h.id)}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${i + 1}">${on ? CHECK : ''}</button></td>`; }).join('')}
+        <td class="st">${stats[hi].p}% <span class="o" title="Obecna seria">● ${stats[hi].cur}</span> <span class="y" title="Najdłuższa seria">★ ${stats[hi].best}</span></td></tr>`).join('')}
       </tbody></table></div></div>
       <p class="note">● obecna seria dni z rzędu · ★ najdłuższa seria w tym miesiącu · kliknij nazwę nawyku, aby zmienić kategorię</p>`
     : `<p class="empty">Nie masz jeszcze nawyków.</p><button class="btn m" data-act="presets">Dodaj zestaw startowy (pobudka, siłownia, czytanie…)</button>`}
