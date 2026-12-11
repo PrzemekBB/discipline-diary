@@ -6,6 +6,7 @@
 <title>Discipline Diary</title>
 <meta name="description" content="Discipline Diary: nawyki, zadania, cele, dziennik i kalendarz w jednym miejscu.">
 <meta name="theme-color" content="#050706">
+<script>try{if(localStorage.getItem('dd-theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#f3f6f4';}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,7 +22,7 @@
    PICTURE: the Progress tile: weekly bars, big ring, mindset lines
    COLOUR and TYPE: near-black, neon mint accent, pink/violet/red/blue habit dots; Archivo condensed bold for labels and numbers
    LAYOUT: header, tab bar, tile grid; tabs swap full views; stacks under 700px */
-:root{color-scheme:dark;--bg:#050706;--panel:#0c100e;--panel2:#111613;--line:#1c2420;--ink:#eef3f0;--mute:#7d8a84;--mint:#35f2a6;--mintd:#1f8f63;--pink:#ff5a8a;--vio:#a98bff;--red:#ff5a5a;--org:#ffa043;--r:18px}
+:root{--trk:#1a221e;--grid:#26302b;--dim:#3a4540;--authbg:#0f2a20;color-scheme:dark;--bg:#050706;--panel:#0c100e;--panel2:#111613;--line:#1c2420;--ink:#eef3f0;--mute:#7d8a84;--mint:#35f2a6;--mintd:#1f8f63;--pink:#ff5a8a;--vio:#a98bff;--red:#ff5a5a;--org:#ffa043;--r:18px}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -34,7 +35,7 @@ button{cursor:pointer}
 html,body{overscroll-behavior-y:none}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:14px}
-.logo{width:44px;height:44px;border-radius:12px;background:#000;border:1px solid var(--line);display:grid;place-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
 .brand h1{margin:0;font-size:26px;line-height:1}
 .brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
 .pill{background:var(--mint);color:#02130b;border-radius:999px;padding:6px 14px;font-size:14px;box-shadow:0 0 24px #35f2a655;white-space:nowrap}
@@ -59,7 +60,7 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .bars{display:flex;align-items:flex-end;gap:10px;height:170px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .bar i{display:block;width:100%;max-width:26px;border-radius:999px;background:var(--mint);box-shadow:0 0 16px #35f2a666;min-height:6px}
-.bar i.z{background:#1a221e;box-shadow:none}
+.bar i.z{background:var(--trk);box-shadow:none}
 .bar span{font-size:11px;color:var(--mute)}
 .bar.t span{color:var(--mint);font-weight:700}
 .radar{display:flex;justify-content:center}
@@ -67,7 +68,7 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .rad{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 8px 8px;text-align:center}
 .rad h3{margin:0;font-size:15px}.rad small{color:var(--mute);font-size:11px}
 @media (max-width:700px){.radars{grid-template-columns:minmax(0,1fr)}.rad svg{max-width:300px}}.radar svg{width:100%;max-width:340px;height:auto;overflow:visible}
-.radar text{font-family:'Archivo';font-size:11px;fill:#7d8a84;font-weight:600}
+.radar text{font-family:'Archivo';font-size:11px;fill:var(--mute);font-weight:600}
 .catl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .catl span{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel2)}
 .catl b{font-stretch:70%;font-weight:800;font-size:15px}
@@ -83,11 +84,11 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
 .grow{flex:1}
-.cb{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #3a4540;background:none;display:grid;place-items:center;padding:0}
+.cb{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--dim);background:none;display:grid;place-items:center;padding:0}
 .cb.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 12px #35f2a677}
 .cb svg{width:13px;height:13px}
 .done{color:var(--mute);text-decoration:line-through}
-.x{border:0;background:none;color:#4b5752;font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}
+.x{border:0;background:none;color:var(--dim);font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}
 .x:hover{color:var(--red)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .ev{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
@@ -97,7 +98,7 @@ nav.tabs button.on{color:var(--mint);background:#35f2a614}
 .evd small{font-size:10px;color:var(--mute);text-transform:uppercase}
 .tag{font-size:11px;border-radius:999px;padding:2px 8px;background:#35f2a61a;color:var(--mint);white-space:nowrap}
 .cd{font-size:12px;color:var(--org);white-space:nowrap}
-.gbar{height:8px;border-radius:99px;background:#1a221e;overflow:hidden;margin-top:6px}
+.gbar{height:8px;border-radius:99px;background:var(--trk);overflow:hidden;margin-top:6px}
 .gbar i{display:block;height:100%;background:var(--mint);box-shadow:0 0 10px #35f2a688;border-radius:99px}
 /* week */
 .wkhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -148,7 +149,7 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
 .empty{color:var(--mute);font-size:14px;padding:10px 0}
-.auth{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 0%,#0f2a20 0%,var(--bg) 60%);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px 24px;overflow-y:auto}
+.auth{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 0%,var(--authbg) 0%,var(--bg) 60%);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px 24px;overflow-y:auto}
 .auth[hidden]{display:none}
 .authbox{width:min(420px,100%);display:grid;gap:14px}
 .authbox h1{font-size:34px;line-height:1;margin:0;text-align:center}
@@ -164,23 +165,30 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
 .rk .n.g1{background:#ffcf4d;color:#1a1300;border:0;box-shadow:0 0 16px #ffcf4d66}.rk .n.g2{background:#cfd8dc;color:#111;border:0}.rk .n.g3{background:#e08a4f;color:#1a0d00;border:0}
 .rk .pt{font-stretch:70%;font-weight:800;font-size:20px;color:var(--mint);white-space:nowrap}
 .big{font-family:"Archivo";font-stretch:65%;font-weight:900;font-size:clamp(44px,9vw,72px);line-height:1;color:var(--mint);text-shadow:0 0 24px #35f2a655}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--mint);color:#02130b;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 40px #000a,0 0 30px #35f2a655;z-index:9;max-width:92vw;display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--mint);color:#02130b;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 40px #000a,0 0 30px #35f2a655;z-index:40;max-width:92vw;display:none}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}}
 @media (max-width:700px){.grid,.two{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}.row2{grid-row:auto}.prog{grid-template-columns:minmax(0,1fr)}.bars{height:120px}.brand h1{font-size:22px}.week{grid-auto-columns:86%}}
 @media (prefers-reduced-motion:no-preference){.bar i,.gbar i{transition:height .5s ease,width .5s ease}.ring .arc{transition:stroke-dashoffset .6s ease}}
+
+html[data-theme=light]{color-scheme:light;--bg:#f3f6f4;--panel:#ffffff;--panel2:#eef2f0;--line:#d9e1dd;--ink:#0d1411;--mute:#5a6862;--mint:#10b273;--mintd:#0b8455;--trk:#e2e8e5;--grid:#d0d9d4;--dim:#a3b0aa;--authbg:#d6f5e7}
+html[data-theme=light] .pill,html[data-theme=light] .btn.m{color:#fff}
+html[data-theme=light] .toast{color:#fff}
+.seg2{display:flex;gap:4px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:4px;margin-top:10px}
+.seg2 button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-weight:600;color:var(--mute)}
+.seg2 button.on{background:var(--mint);color:#02130b}
+html[data-theme=light] .seg2 button.on{color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#1a221e" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="none" stroke="#35f2a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 69" transform="rotate(-90 15 15)"/></svg></div>
+      <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" style="stroke:var(--trk)" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="none" stroke="#35f2a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 69" transform="rotate(-90 15 15)"/></svg></div>
       <div><h1 class="c">Discipline Diary</h1><p id="who" role="button" tabindex="0" title="Zmień podpis">Dotknij, aby wpisać imię i uczelnię</p></div>
     </div>
     <div class="hr">
       <span class="sync" id="sync">Wczytuję…</span>
-      <button class="btn s" id="logout" hidden title="Wyloguj i zaloguj się na inne konto">Zmień konto</button>
-      
+            
       <span class="pill c" id="today"></span>
     </div>
   </header>
@@ -197,7 +205,7 @@ textarea.inp{min-height:260px;resize:vertical;line-height:1.6}
 </div>
 <section class="auth" id="auth" hidden>
   <div class="authbox">
-    <div style="display:grid;place-items:center"><svg width="64" height="64" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#1a221e" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="none" stroke="#35f2a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 69" transform="rotate(-90 15 15)" style="filter:drop-shadow(0 0 4px #35f2a6)"/></svg></div>
+    <div style="display:grid;place-items:center"><svg width="64" height="64" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" style="stroke:var(--trk)" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="none" stroke="#35f2a6" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 69" transform="rotate(-90 15 15)" style="filter:drop-shadow(0 0 4px #35f2a6)"/></svg></div>
     <h1 class="c">Discipline Diary</h1>
     <p class="sub">Nawyki, zadania i cele. Zbieraj punkty i wspinaj się w rankingu.</p>
     <div class="seg"><button type="button" class="on" data-auth="login">Zaloguj się</button><button type="button" data-auth="register">Załóż konto</button></div>
@@ -244,6 +252,8 @@ let unsubs = [], lastPushed = '', pushT, canMigrate = false;
 let raw = {}, col = null, ready = false, tab = 'home', pendingRender = false, desktop = null;
 const ui = {wk: monday(new Date()), hm: new Date(new Date().getFullYear(), new Date().getMonth(), 1), cm: new Date(new Date().getFullYear(), new Date().getMonth(), 1), diary: key(new Date()), sel: key(new Date()), color: COLORS[0]};
 
+const theme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+const setTheme = (v) => { if (v === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('dd-theme', v); } catch (e) {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = v === 'light' ? '#f3f6f4' : '#050706'; render(); };
 const all = (p) => Object.keys(raw).filter((k) => k.startsWith(p)).map((id) => ({id, ...raw[id]}));
 const habits = () => all('h_').sort((a, b) => (a.ts || 0) - (b.ts || 0));
 const tasksOn = (dk) => all('t_').filter((t) => t.date === dk).sort((a, b) => (a.ts || 0) - (b.ts || 0));
@@ -292,12 +302,12 @@ const radar = (per) => {
   const now = CATS.map(([k]) => rangeScore(k, per.from, per.to).p), prev = per.pf ? CATS.map(([k]) => rangeScore(k, per.pf, per.pt).p) : null;
   const poly = (vals) => vals.map((v, i) => pt(i, Math.max(3, v * R0)).map(f).join(',')).join(' ');
   let g = `<defs><linearGradient id="ga${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CATS[0][2]}"/><stop offset="1" stop-color="${CATS[1][2]}"/></linearGradient><linearGradient id="gb${uid}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${CATS[1][2]}" stop-opacity="0"/><stop offset="1" stop-color="${CATS[2][2]}" stop-opacity=".9"/></linearGradient></defs>`;
-  g += [20, 40, 60, 80, 100].map((r) => `<polygon points="${[...Array(N)].map((_, i) => pt(i, r).map(f).join(',')).join(' ')}" fill="none" stroke="#26302b" stroke-width="1"/>`).join('');
-  g += [...Array(N)].map((_, i) => { const [x, y] = pt(i, R0); return `<line x1="0" y1="0" x2="${f(x)}" y2="${f(y)}" stroke="#26302b"/>`; }).join('');
+  g += [20, 40, 60, 80, 100].map((r) => `<polygon points="${[...Array(N)].map((_, i) => pt(i, r).map(f).join(',')).join(' ')}" fill="none" style="stroke:var(--grid)" stroke-width="1"/>`).join('');
+  g += [...Array(N)].map((_, i) => { const [x, y] = pt(i, R0); return `<line x1="0" y1="0" x2="${f(x)}" y2="${f(y)}" style="stroke:var(--grid)"/>`; }).join('');
   if (prev && prev.some((v) => v > 0)) g += `<polygon points="${poly(prev)}" fill="#8a9690" fill-opacity=".22" stroke="#8a9690" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   if (now.some((v) => v > 0)) g += `<polygon points="${poly(now)}" fill="url(#ga${uid})" fill-opacity=".5" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px ${CATS[0][2]}88)"/><polygon points="${poly(now)}" fill="url(#gb${uid})" fill-opacity=".55" stroke="none"/>`;
   g += CATS.map(([, , c], i) => { const [x, y] = pt(i, Math.max(3, now[i] * R0)); return now[i] > 0 ? `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>` : ''; }).join('');
-  g += CATS.map(([, l, c], i) => { const [x, y] = pt(i, R0 + 26); return `<text x="${f(x)}" y="${f(y - 8)}" text-anchor="middle" dominant-baseline="central" style="fill:${c};font-size:17px;font-weight:800;font-stretch:70%;text-transform:uppercase">${l}</text><text x="${f(x)}" y="${f(y + 11)}" text-anchor="middle" dominant-baseline="central" style="fill:#eef3f0;font-size:16px;font-weight:700">${Math.round(now[i] * 100)}%</text>`; }).join('');
+  g += CATS.map(([, l, c], i) => { const [x, y] = pt(i, R0 + 26); return `<text x="${f(x)}" y="${f(y - 8)}" text-anchor="middle" dominant-baseline="central" style="fill:${c};font-size:17px;font-weight:800;font-stretch:70%;text-transform:uppercase">${l}</text><text x="${f(x)}" y="${f(y + 11)}" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink);font-size:16px;font-weight:700">${Math.round(now[i] * 100)}%</text>`; }).join('');
   return `<svg viewBox="-160 -150 320 265" role="img" aria-label="${per.label}: Siła ${Math.round(now[0] * 100)}%, Duch ${Math.round(now[1] * 100)}%, Głowa ${Math.round(now[2] * 100)}%">${g}</svg>`;
 };
 const evTime = (e) => { const d = parseKey(e.date); if (e.time) { const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } else d.setHours(9, 0); return d; };
@@ -366,9 +376,9 @@ const goLocal = (msg) => {
 const ring = (p, size, sw, label) => {
   const r = (size - sw) / 2, c = 2 * Math.PI * r, pct = Math.round(p * 100);
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${pct}%">
-  <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#18201c" stroke-width="${sw}"/>
+  <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--trk)" stroke-width="${sw}"/>
   <circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#35f2a6" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})" style="filter:drop-shadow(0 0 6px #35f2a699)" ${p ? '' : 'opacity="0"'}/>
-  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size * .24}">${pct}%</text>${label ? `<text x="50%" y="${size * .7}" text-anchor="middle" font-size="${size * .09}" style="fill:#7d8a84;font-weight:600">${label}</text>` : ''}</svg>`;
+  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size * .24}">${pct}%</text>${label ? `<text x="50%" y="${size * .7}" text-anchor="middle" font-size="${size * .09}" style="fill:var(--mute);font-weight:600">${label}</text>` : ''}</svg>`;
 };
 const lines = (series, n) => {
   let out = '';
@@ -381,7 +391,7 @@ const lines = (series, n) => {
     });
     if (d) out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${s.color}88)"/>`;
   }
-  return `<svg viewBox="-2 -4 104 108" preserveAspectRatio="none" role="img" aria-label="Wykres"><g stroke="#18201c" vector-effect="non-scaling-stroke">${[0, 25, 50, 75, 100].map((y) => `<line x1="0" x2="100" y1="${y}" y2="${y}" vector-effect="non-scaling-stroke"/>`).join('')}</g>${out}</svg>`;
+  return `<svg viewBox="-2 -4 104 108" preserveAspectRatio="none" role="img" aria-label="Wykres"><g style="stroke:var(--trk)" vector-effect="non-scaling-stroke">${[0, 25, 50, 75, 100].map((y) => `<line x1="0" x2="100" y1="${y}" y2="${y}" vector-effect="non-scaling-stroke"/>`).join('')}</g>${out}</svg>`;
 };
 const mindSeries = (days) => MIND.map(([k, , color]) => ({color, vals: days.map((dk) => { const m = raw['m_' + dk]; return m && m[k] != null ? (m[k] - 1) / 9 * 100 : null; })}));
 
@@ -415,6 +425,11 @@ V.home = () => {
   </section>
   <section class="card span2"><h2 class="c">Cele <a data-tab="goals">Wszystkie ›</a></h2>
     ${goals.length ? goals.map(goalRow).join('') : `<p class="empty">Nie masz jeszcze celów. Ustal pierwszy w zakładce Cele.</p>`}
+  </section>
+  <section class="card"><h2 class="c">Ustawienia</h2>
+    <span class="lab" style="display:block;margin-top:10px">Wygląd</span>
+    <div class="seg2" role="group" aria-label="Tryb"><button data-act="theme" data-v="dark" class="${theme() === 'dark' ? 'on' : ''}">🌙 Ciemny</button><button data-act="theme" data-v="light" class="${theme() === 'light' ? 'on' : ''}">☀️ Jasny</button></div>
+    ${fb && fb.user ? `<span class="lab" style="display:block;margin-top:16px">Konto</span><p class="note" style="margin:4px 0 10px">Zalogowano jako <b>${esc(fb.user.displayName || 'bez nazwy')}</b></p><button class="btn" data-act="logout" style="width:100%">Wyloguj</button>` : ''}
   </section>
   ${canMigrate ? `<section class="card" style="border-color:var(--mintd)"><h2 class="c">Dane z tego telefonu</h2><p class="note">Na tym urządzeniu są wpisy sprzed założenia konta. Przenieś je na konto, żeby były wszędzie i liczyły się do rankingu.</p><button class="btn m s" data-act="migrate" style="margin-top:8px">Przenieś na konto</button></section>` : ''}
   <section class="card"><h2 class="c">Kopia zapasowa</h2>
@@ -604,6 +619,8 @@ document.addEventListener('click', (ev) => {
   else if (A === 'hm') { ui.hm = new Date(ui.hm.getFullYear(), ui.hm.getMonth() + n, 1); render(); }
   else if (A === 'editev') { if (!raw[id]) return; ui.editEv = id; render(); setTimeout(() => { const f = document.querySelector('form[data-form="event"]'); if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); } }, 60); }
   else if (A === 'canceled') { ui.editEv = null; render(); }
+  else if (A === 'theme') setTheme(b.dataset.v);
+  else if (A === 'logout') doLogout();
   else if (A === 'cm') { ui.cm = new Date(ui.cm.getFullYear(), ui.cm.getMonth() + n, 1); render(); }
   else if (A === 'sel') { ui.sel = b.dataset.d; render(); }
   else if (A === 'dd') { flushDiary(); ui.diary = n === 0 ? key(new Date()) : key(addDays(parseKey(ui.diary), n)); render(); }
@@ -758,14 +775,19 @@ const setAuthMode = (m) => {
   document.querySelectorAll('[data-reg]').forEach((x) => { x.hidden = m !== 'register'; });
   $('#asub').textContent = m === 'register' ? 'Załóż konto' : 'Zaloguj się';
   $('[name="pass"]').autocomplete = m === 'register' ? 'new-password' : 'current-password';
-  $('#aerr').textContent = '';
+  $('#aerr').textContent = ''; $('#aerr').style.color = '';
 };
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-auth]'); if (!b) return;
   if (b.dataset.auth === 'reset') {
     const email = $('#auth [name="email"]').value.trim();
     if (!email) { $('#aerr').textContent = 'Wpisz e-mail, a wyślę link do zmiany hasła.'; return; }
-    try { await fb.U.sendPasswordResetEmail(fb.auth, email); $('#aerr').textContent = ''; toast('Wysłano link do zmiany hasła na ' + email); } catch (e) { $('#aerr').textContent = AERR[e.code] || 'Nie udało się wysłać linku.'; }
+    const er = $('#aerr'); er.style.color = ''; 
+    if (!fb || !fb.U) { er.textContent = 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.'; return; }
+    b.disabled = true; er.textContent = 'Wysyłam link…';
+    try { fb.auth.languageCode = 'pl'; await fb.U.sendPasswordResetEmail(fb.auth, email); er.style.color = 'var(--mint)'; er.textContent = 'Wysłano link do zmiany hasła na ' + email + '. Sprawdź skrzynkę, także folder Spam / Oferty. Link jest ważny 1 godzinę.'; }
+    catch (e) { er.textContent = AERR[e.code] || ('Nie udało się wysłać linku (' + (e.code || 'błąd') + ').'); }
+    b.disabled = false;
     return;
   }
   setAuthMode(b.dataset.auth);
@@ -822,7 +844,7 @@ const startUser = (u) => {
   if (fb.user && fb.user.uid === u.uid && unsubs.length) { fb.user = u; showWho(); return; }
   unsubs.forEach((f) => f()); unsubs = [];
   fb.user = u; raw = {}; ready = false; lastPushed = ''; board = {all: null, week: null};
-  $('#auth').hidden = true; $('#logout').hidden = false; showWho(); setSync('Synchronizuję…'); render();
+  $('#auth').hidden = true; showWho(); setSync('Synchronizuję…'); render();
   const t = setTimeout(() => { if (!ready) { ready = true; setSync('Offline · zmiany zapiszą się później'); render(); } }, 6000);
   unsubs.push(fb.F.onSnapshot(fb.F.collection(fb.db, 'users', u.uid, 'items'), {includeMetadataChanges: true}, (snap) => {
     const r = {}; snap.forEach((d) => { r[d.id] = d.data(); }); raw = r;
@@ -837,11 +859,11 @@ const startUser = (u) => {
   }, (e) => { clearTimeout(t); ready = true; setSync('Błąd synchronizacji (' + (e.code || '') + ')'); render(); }));
   listenBoard();
 };
-$('#logout').addEventListener('click', async () => { const f = document.querySelector('form[data-form="auth"]'); if (f) f.reset(); authMode = 'login'; try { await fb.U.signOut(fb.auth); } catch (e) {} setTimeout(() => { const em = document.querySelector('#auth input[name="email"]'); if (em && !$('#auth').hidden) em.focus(); }, 150); });
+const doLogout = async () => { const f = document.querySelector('form[data-form="auth"]'); if (f) f.reset(); authMode = 'login'; try { await fb.U.signOut(fb.auth); } catch (e) {} setTimeout(() => { const em = document.querySelector('#auth input[name="email"]'); if (em && !$('#auth').hidden) em.focus(); }, 150); };
 const showAuth = () => {
   unsubs.forEach((f) => f()); unsubs = [];
   if (fb) fb.user = null;
-  raw = {}; ready = false; $('#logout').hidden = true; $('#auth').hidden = false; setAuthMode(authMode); render(); showWho();
+  raw = {}; ready = false; $('#auth').hidden = false; setAuthMode(authMode); render(); showWho();
 };
 const initFirebase = async () => {
   try {
